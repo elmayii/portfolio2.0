@@ -8,6 +8,19 @@
   authorized by the human's request; the Astro build stays static. Cost: search engines index the
   English version only. — Human («que la internacionalización sea como la web moderna… el fallback
   en cualquier otro idioma… va a ser inglés»).
+- 2026-10-28 — Language middleware, details the plan leaves open (agent, reversible; Sprint 02 / Batch 11): the
+  middleware does not keep a list of twins: for a Spanish visitor it asks `env.ASSETS` for `/es<path>` and uses it
+  only on 200/304, else falls back to the English route (so a trailing-slash redirect or an English-only page stays
+  English). A page with no file at all gets the Spanish 404 (`src/pages/es/404.astro` → `dist/es/404/index.html`)
+  with HTTP 404; the 404 page now renders its language at build time (Spanish header and footer too); `/r/` keeps
+  the client-side "Este post no existe". "Page request" = no file extension in the last segment. The ES/EN switch
+  is a `<button>` (it changes a setting, not the address): sets `lang` (`Path=/`, 1 year, `SameSite=Lax`) and
+  reloads; without JS it does nothing. `Accept-Language` is read by its first entry only (q-values ignored, as the
+  plan says). Responses get `Vary: Accept-Language, Cookie` (appended) and `Content-Language`. The sitemap drops the
+  `i18n` option and any `/es/` URL; Astro's `i18n` config stays (it gives `Astro.currentLocale`). `og:locale`
+  stays per language; `og:locale:alternate` and hreflang go. No `_routes.json`: the function runs on every
+  request and passes files straight through (add one excluding `/_astro/*` and images if the free-tier
+  request count ever matters).
 - 2026-10-28 — **Project cards show a screenshot of each project** (Batch 10). — Human.
 - 2026-10-28 — **Publishing on hold until the landing corrections are done** (Batches 07–09 before
   Batch 06). — Human («falta mucho trabajo en la landing… no voy a desplegar eso todavía»).

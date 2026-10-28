@@ -14,19 +14,23 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
 
-  // English at the root, Spanish under /es/ (DECISIONS 2026-10-27); copy in src/data/site.ts and site.es.ts.
+  // Spanish pages are built under /es/ and served at the unprefixed URL by functions/_middleware.ts (one URL per
+  // page, language from the browser: DECISIONS 2026-10-28); copy in src/data/site.ts and site.es.ts.
   i18n: {
     locales: ['en', 'es'],
     defaultLocale: 'en',
     routing: { prefixDefaultLocale: false },
   },
 
-  // /welcome, /guia and /vault/join are noindex, so they stay out of the sitemap; i18n adds the hreflang alternates.
+  // /welcome, /guia and /vault/join are noindex, so they stay out of the sitemap; /es/ is internal (never public).
   integrations: [
     react(),
     sitemap({
-      filter: (page) => !page.includes('/welcome') && !page.includes('/guia') && !page.includes('/vault/'),
-      i18n: { defaultLocale: 'en', locales: { en: 'en', es: 'es' } },
+      filter: (page) =>
+        !page.includes('/welcome') &&
+        !page.includes('/guia') &&
+        !page.includes('/vault/') &&
+        !new URL(page).pathname.startsWith('/es/'),
     }),
   ]
 });

@@ -412,7 +412,7 @@ Acceptance:
 
 ### Batch 11 — Language from the browser, one URL per page
 
-Status: PENDING
+Status: DONE (2026-10-28, branch `cdev/sprint-02-batch-11`; local acceptance on `wrangler pages dev`, not deployed)
 
 System Reference: SYS-01-B02. Runs after Batch 10. Source: the human, 2026-10-28: "the language
 is not in the route any more; the site detects the browser's language. Only Spanish and English;

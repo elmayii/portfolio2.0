@@ -3,6 +3,54 @@
 > Handoff log. One entry per meaningful step, **newest first** (the ordering is declared in the
 > protocol; never mix orderings). Do not exaggerate progress.
 
+## 2026-10-28 — Sprint 02 / Batch 11 — Language from the browser, one URL per page (SYS-01-B02)
+
+Status: DONE (branch `cdev/sprint-02-batch-11`, cut from `cdev/sprint-02-batch-10` @ `2a2b89a`; not pushed, not deployed)
+
+Completed:
+- `functions/_middleware.ts` (the only Pages Function; gate authorized by Mario's request of 2026-10-28, DECISIONS):
+  `/es` and `/es/…` → 301 to the unprefixed path (query kept) + `Set-Cookie: lang=es` (1 year, `SameSite=Lax`).
+  Page requests (no extension, not `/guia`, not `/r`): language = `lang` cookie, else first `Accept-Language` entry
+  `es*` → Spanish, anything else → English. Spanish → `env.ASSETS` `/es<path>` served at the same URL (200/304 only,
+  else the English route); Spanish + no page → `dist/es/404/` with HTTP 404. Page responses carry
+  `Vary: Accept-Language, Cookie` and `Content-Language`. Hand-typed context (no `@cloudflare/workers-types`), no
+  new dependency, no adapter; the build stays static.
+- Head (`Layout.astro`): the redirect script, hreflang alternates and `og:locale:alternate` removed; canonical and
+  `og:url` are the unprefixed URL on the Spanish build too (`publicPath()` in `i18n.ts`).
+- Header switch: `<button>` that sets the `lang` cookie and reloads the same URL (no `localStorage`); shown on the
+  twinned pages (`hasTwin()`). Brand link and nav are unprefixed.
+- Unprefixed links: Spanish Vault card / plan buttons (`/vault/join`), web form landing (`/welcome?source=`),
+  «No thanks» (`/`), 404 home link. `/guia/` and `/r/` untouched.
+- 404: renders its language at build time; `src/pages/es/404.astro` is the Spanish one (Spanish header/footer).
+- Sitemap: `i18n` option removed, `/es/` URLs filtered out → only `https://srperera.com/`.
+- AGENTS.md, README, protocol rule 9, PRODUCT, DECISIONS (agent details) describe the new i18n.
+
+Verification:
+- `npm run check`: pass (0 errors, 0 warnings, 13 legacy hints). `npm run build`: pass (9 pages incl. `es/404`,
+  sitemap written; built heads: canonical unprefixed on `es/*`, no `hreflang`, no `/es` href anywhere).
+- `npx wrangler@4 pages dev dist` (:8811), curl: `/`, `/welcome/`, `/vault/join/` with `es-ES` → Spanish
+  (`lang="es"`, `Content-Language: es`); `fr-FR`, `de`, no header → English; `es-ES` + `lang=en` → English;
+  `en-US` + `lang=es` → Spanish; `/welcome/?source=web` es → Spanish; `/es/welcome/`, `/es/`, `/es`,
+  `/es/vault/join?from=welcome` → 301 unprefixed + `lang=es`; `/guia/x` (es/en) 200 Spanish, no Vary;
+  `/r/playbook` 301 `/`; `/r/nope` 404 English build (client "post" message, unchanged); `/nope` es → 404
+  Spanish, en → 404 English; `/favicon.svg`, `/sitemap-0.xml` untouched; ETag: same-language 304, cross-language
+  200: pass.
+- Playwright, contexts `es-ES` and `en-US` at 1280×800 and 375×812, `/`, `/welcome/?source=web`, `/vault/join/`:
+  right language, URL without `/es/`, no `/es` hrefs, no horizontal overflow, switch on the header line (375: EN/ES
+  between name and Subscribe). Switch on `/welcome/?source=web` flips the language at the same URL, sticks after
+  reload and on `/`; cookie `lang` 365 days `Lax`. `/es/vault/join?from=welcome` lands on `/vault/join/?from=welcome`
+  in Spanish. `/no-such-page` → 404 "Página no encontrada" for Spanish: pass.
+- Console: only the pre-existing local-origin errors (Turnstile `400020`, CORS on `api.srperera.com/posts` from
+  127.0.0.1) and the intended 404; none from this batch.
+- Evidence: `logs/evidence/02-11/{home,welcome,join,welcome-switched}-{es-ES,en-US}-{1280,375}.png`.
+
+Notes (before publishing):
+- SEO cost accepted by Mario: crawlers send no `Accept-Language` → only English is indexed; no hreflang now.
+- Cloudflare edge cache ignores `Vary` for HTML; Pages does not cache HTML at the edge by default, but a
+  "Cache Everything" rule on srperera.com would serve one language to everyone — there must be none for HTML.
+- The function runs on every request (no `_routes.json`); counts toward the Pages Functions free quota.
+- `npm run preview` has no function: language checks need `wrangler pages dev`.
+
 ## 2026-10-28 — Sprint 02 / Batch 10 — Project screenshots in «Current projects» (SYS-01-B02)
 
 Status: DONE (branch `cdev/sprint-02-batch-10`, cut from `cdev/sprint-02-batch-09` @ `b66cb1c`; not pushed)

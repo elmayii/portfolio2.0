@@ -7,7 +7,7 @@ import VaultPlans from '../../components/site/VaultPlans.astro';
 import VaultInside from '../../components/site/VaultInside.astro';
 import VaultFaq from '../../components/site/VaultFaq.astro';
 import { copy, langOf } from '../../data/i18n';
-// Also rendered as /es/vault/join. Structure like vault.angussewell.com/join (Batch 09): hero → how it works →
+// Also built as /es/vault/join, served at /vault/join to Spanish browsers. Structure like vault.angussewell.com/join (Batch 09): hero → how it works →
 // what's inside → join (prices + waitlist form) → FAQ. noindex until the Vault exists (DECISIONS 2026-10-28).
 // ?from=welcome (the link in the Substack welcome email) opens straight on #join.
 const { ui } = copy(langOf(Astro.currentLocale));

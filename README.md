@@ -19,10 +19,10 @@ npm run preview    # serve dist/ locally
 | `/` | Home: hero, Vault card, «The latest cut» (from `GET /posts`), current projects, about, «Let's talk» (form → `POST /contact`, emailed to `hello@srperera.com`) |
 | `/welcome` | Shown after the email form: confirmation, then the Vault offer (prices, what's inside, FAQ) with plan buttons to `/vault/join` (noindex) |
 | `/vault/join` | The Vault (noindex until it exists): how it works, what's inside, prices and the waitlist form (`POST /lead` with `vault: true`). `?from=welcome`, the link in the Substack welcome email, opens on the prices and the form |
-| `/es/`, `/es/welcome`, `/es/vault/join` | Spanish twins of `/`, `/welcome` and `/vault/join` (same pages, copy from `src/data/site.es.ts`). A Spanish browser is sent to `/es/` on its first visit; the header `ES`/`EN` switch stores the choice, which wins |
+| Language | One URL per page. `/`, `/welcome` and `/vault/join` come in English and Spanish at the same address: `functions/_middleware.ts` (a Pages Function, language only) serves the Spanish build (`dist/es/…`, copy from `src/data/site.es.ts`) when the `lang` cookie is `es`, or, without a cookie, when the browser's first `Accept-Language` entry is Spanish; any other language gets English. The header `ES`/`EN` switch sets the cookie (1 year) and reloads. Old `/es/…` links answer 301 to the unprefixed URL and set `lang=es` |
 | `/guia/<palabra>` | Spanish keyword guide form (noindex): one static page, served for every keyword by a rewrite in `public/_redirects` |
 | `/r/<palabra>` | Redirect to the guide's Substack post: one line per guide in `public/_redirects` (`/r/playbook` → `/`, 301) |
-| any other path | `404.html` with HTTP 404 (Pages): "Este post no existe" under `/r/`, "Página no encontrada" under `/es/`, "Page not found" elsewhere |
+| any other path | HTTP 404: "Página no encontrada" for a Spanish visitor (the middleware serves `dist/es/404/`), "Page not found" otherwise, "Este post no existe" under `/r/` |
 
 The Vault is not open yet: joining puts you on the waitlist (`people.vault_waitlist_at` in D1). Prices: 10 €/month, 96 €/year (`pricing` in `src/data/site.ts`).
 
@@ -47,6 +47,6 @@ Copy, links and prices live in `src/data/site.ts`; the Spanish copy in `src/data
 - [ ] Substack welcome email pasted in Substack's settings (`docs/develop/reports/sprint-02-batch-09-welcome-email.txt`)
 - [ ] Stripe checkout links on `/welcome` and `/vault/join` (the Vault is a waitlist for now)
 - [ ] PostHog with UTM capture and the event list from the plan
-- [x] Spanish version by browser language (`/es/`; Mario reviews the Spanish copy on the preview before publishing)
+- [x] Spanish version by browser language (same URL, Pages Function; Mario reviews the Spanish copy on the preview before publishing)
 
 The previous portfolio components (React) are still in `src/components/` but no longer used by any page.

@@ -1,6 +1,6 @@
 // Site copy and links in one place, so text changes don't touch the components.
 // Anything in [brackets] is a placeholder to fill before launch; an empty value is not rendered.
-// English copy; src/data/site.es.ts mirrors every export in Spanish for /es/ (src/data/i18n.ts picks one).
+// English copy; src/data/site.es.ts mirrors every export in Spanish (src/data/i18n.ts picks one).
 
 import baskionShot from '../assets/projects/baskion.png';
 import cdevShot from '../assets/projects/cdev.png';

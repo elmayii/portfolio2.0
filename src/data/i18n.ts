@@ -1,4 +1,5 @@
-// English at the root, Spanish under /es/ (DECISIONS 2026-10-27). Components read Astro.currentLocale.
+// One URL per page, language from the browser (Batch 11, DECISIONS 2026-10-28): the Spanish pages are built under
+// /es/ and functions/_middleware.ts serves them at the unprefixed URL. Components read Astro.currentLocale.
 import * as en from './site';
 import * as es from './site.es';
 
@@ -8,15 +9,11 @@ export const langOf = (locale: string | undefined): Lang => (locale === 'es' ? '
 
 export const copy = (lang: Lang) => (lang === 'es' ? es : en);
 
+/** The address the visitor sees: the build path without the internal /es prefix. */
+export const publicPath = (pathname: string) => pathname.replace(/^\/es(\/|$)/, '/');
+
 // Pages that exist in both languages. /guia (Spanish only) and the 404 have no twin.
-const twins = [
-  { en: '/', es: '/es/' },
-  { en: '/welcome/', es: '/es/welcome/' },
-  { en: '/vault/join/', es: '/es/vault/join/' },
-];
+const twins = ['/', '/welcome', '/vault/join'];
 
-const trim = (path: string) => path.replace(/(.)\/$/, '$1');
-
-/** Both addresses of the page at `pathname`, or undefined when it exists in one language only. */
-export const alternates = (pathname: string) =>
-  twins.find((t) => [trim(t.en), trim(t.es)].includes(trim(pathname)));
+/** Whether the page at `pathname` exists in both languages (the header shows the ES/EN switch). */
+export const hasTwin = (pathname: string) => twins.includes(publicPath(pathname).replace(/(.)\/$/, '$1'));

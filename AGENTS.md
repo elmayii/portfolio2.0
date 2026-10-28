@@ -36,13 +36,19 @@ package manager: **npm** (`package-lock.json`).
 
 ## Architecture and patterns (extracted from this repo, see `docs/develop/RECOGNITION.md`)
 
-- **Static output, three pages:** `/` (`src/pages/index.astro`), `/welcome`, `/guia/` (served for
+- **Static output:** `/` (`src/pages/index.astro`), `/welcome`, `/vault/join`, `/guia/` (served for
   every `/guia/<palabra>` by `public/_redirects`, which also holds the `/r/<palabra>` redirects).
   No adapter, no API routes, no SSR. The API is the separate Worker in `api/` (`api.srperera.com`).
+- **Language from the browser, one URL per page (Sprint 02 / Batch 11):** the Spanish pages are
+  built under `src/pages/es/` (`dist/es/`), but there is no public `/es/`: the only Pages Function,
+  `functions/_middleware.ts` (language only), serves the Spanish twin at the unprefixed URL when the
+  `lang` cookie is `es` or, without a cookie, the first `Accept-Language` entry starts with `es`
+  (anything else → English), and 301s `/es/…` to the unprefixed URL. `/guia` and `/r` are Spanish
+  only and bypass it. Internal links never carry `/es/`; canonical is the unprefixed URL; no hreflang.
 - **Copy lives in data, not components:** `src/data/site.ts` exports `site`, `socials`,
   `steps`, `series`, `builds`, `projects`, `packs`, `checkout`, `pricing` (Latest comes from the Worker's
   `GET /posts` at runtime), plus `ui` and `doors` (interface copy). `src/data/site.es.ts` mirrors every
-  export in Spanish for `/es/` (`src/data/i18n.ts` picks one by `Astro.currentLocale`). A text change
+  export in Spanish (`src/data/i18n.ts` picks one by `Astro.currentLocale`). A text change
   edits `site.ts` and `site.es.ts`;
   components only render it. Page-local data (FAQ, playbook prompts) sits in the page
   frontmatter.
@@ -84,7 +90,8 @@ package manager: **npm** (`package-lock.json`).
 npm ci
 npx astro check        # type gate — added by Sprint 01 / Batch 01 (not installed before it)
 npm run build          # static output in dist/
-npm run preview        # serves dist/ on http://localhost:4321 for runtime evidence
+npm run preview        # serves dist/ on http://localhost:4321 (no Pages Function: English at /, Spanish at /es/)
+npx wrangler@4 pages dev dist   # dist/ + functions/_middleware.ts, the language as in production
 npm run dev            # dev server on http://localhost:4321
 ```
 

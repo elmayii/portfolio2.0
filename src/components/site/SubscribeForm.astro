@@ -45,7 +45,7 @@ const button = Astro.props.button ?? msg.button;
   data-api={`${site.apiUrl}/lead`}
   data-substack={guide || vault ? undefined : site.substackUrl}
   data-vault={vault ? '' : undefined}
-  data-welcome={lang === 'es' ? '/es/welcome' : '/welcome'}
+  data-welcome="/welcome"
   data-msg={JSON.stringify(msg)}
   novalidate
 >

@@ -6,7 +6,7 @@ import VaultPlans from '../components/site/VaultPlans.astro';
 import VaultInside from '../components/site/VaultInside.astro';
 import VaultFaq from '../components/site/VaultFaq.astro';
 import { copy, langOf } from '../data/i18n';
-// Also rendered as /es/welcome (src/pages/es/welcome.astro). Structure like angussewell.com/welcome (Batch 09):
+// Also built as /es/welcome (src/pages/es/welcome.astro), served at /welcome to Spanish browsers. Structure like angussewell.com/welcome (Batch 09):
 // you're in → the Vault offer → what's inside → prices again → FAQ → "No thanks". Plan buttons go to /vault/join.
 const { site, ui } = copy(langOf(Astro.currentLocale));
 const t = ui.welcome;
@@ -48,7 +48,7 @@ const o = ui.offer;
     <VaultFaq items={o.faq} />
 
     <div class="wrap stay">
-      <a href={Astro.currentLocale === 'es' ? '/es/' : '/'}>{o.noThanks}</a>
+      <a href="/">{o.noThanks}</a>
     </div>
   </main>
   <SiteFooter />

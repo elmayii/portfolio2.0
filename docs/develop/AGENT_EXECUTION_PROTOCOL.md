@@ -77,8 +77,11 @@ verification (pass / fail / not-run), blockers naming the minimum human decision
 6. Layout is fluid (`auto-fit`/`minmax`/`clamp`); every change is checked at 375px.
 7. `[brackets]` and `#` placeholders are filled only with values the human provides.
 8. Legacy React files are neither extended nor deleted.
-9. English at the root, Spanish under `/es/`: copy in `src/data/site.ts` and its mirror `site.es.ts` (same
-   exports, same shape); a copy change edits both. `/guia` is Spanish only.
+9. One URL per page, language from the browser (Batch 11): Spanish pages are built under `/es/` and
+   served at the unprefixed URL by `functions/_middleware.ts`; no link carries `/es/`. Copy in
+   `src/data/site.ts` and its mirror `site.es.ts` (same exports, same shape); a copy change edits
+   both. `/guia` is Spanish only. Language behaviour is checked on `npx wrangler@4 pages dev dist`
+   (`npm run preview` has no Pages Function).
 
 ## Safety gates (prepare, never execute)
 

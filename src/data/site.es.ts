@@ -1,4 +1,4 @@
-// Spanish copy for /es/: the same exports and shape as site.ts, translated from its approved English copy
+// Spanish copy (served at the same URLs to Spanish browsers, Batch 11): the same exports and shape as site.ts, translated from its approved English copy
 // (DECISIONS 2026-10-27). Links, images and prices come from site.ts; series names stay as they are.
 import * as en from './site';
 
@@ -122,7 +122,7 @@ export const ui: typeof en.ui = {
     title: 'Mis sistemas de IA, montados por tu IA.',
     text: 'Las skills y los packs de mis vídeos, conectados a tu IA. Cuéntale a qué se dedica tu negocio y los monta contigo.',
     cta: 'Únete al Vault',
-    href: '/es/vault/join',
+    href: '/vault/join',
   },
   offer: {
     eyebrow: 'El Vault · para miembros',
