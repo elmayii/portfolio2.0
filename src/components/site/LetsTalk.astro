@@ -1,15 +1,44 @@
 ---
+import { site } from '../../data/site';
 import { copy, langOf } from '../../data/i18n';
 
-const t = copy(langOf(Astro.currentLocale)).ui.talk;
+const lang = langOf(Astro.currentLocale);
+const t = copy(lang).ui.talk;
 ---
 
-<!-- ponytail: title and email only; the topics and the form arrive in Sprint 02 / Batch 08. -->
+<!-- POST https://api.srperera.com/contact (workspace contract sb-01-01). Layout reference: Angus Sewell's «Let's talk». -->
 <section id="work" class="wrap talk">
   <div class="card">
-    <p class="eyebrow eyebrow-rule">{t.eyebrow}</p>
-    <h2 class="display-title">{t.title}</h2>
-    <a class="link-arrow" href={`mailto:${t.email}`}>{t.email}</a>
+    <div class="intro">
+      <p class="eyebrow eyebrow-rule">{t.eyebrow}</p>
+      <h2 class="display-title">{t.title}</h2>
+      <p class="lede">{t.text}</p>
+      <p class="direct">
+        <span>{t.emailLabel}</span>
+        <a class="link-arrow" href={`mailto:${t.email}`}>{t.email}</a>
+      </p>
+    </div>
+
+    <form class="contact" data-contact data-api={`${site.apiUrl}/contact`} data-msg={JSON.stringify(t.errors)} novalidate>
+      <div class="pair">
+        <label class="sr-only" for="talk-name">{t.name}</label>
+        <input id="talk-name" name="name" autocomplete="name" maxlength="100" placeholder={t.name} required />
+        <label class="sr-only" for="talk-email">{t.yourEmail}</label>
+        <input id="talk-email" name="email" type="email" autocomplete="email" placeholder={t.yourEmail} required />
+      </div>
+      <label class="sr-only" for="talk-topic">{t.topic}</label>
+      <select id="talk-topic" name="topic" required>
+        <option value="" selected disabled>{t.topic}</option>
+        {Object.entries(t.topics).map(([value, label]) => <option value={value}>{label}</option>)}
+      </select>
+      <label class="sr-only" for="talk-message">{t.message}</label>
+      <textarea id="talk-message" name="message" rows="5" maxlength="5000" placeholder={t.message} required></textarea>
+      <!-- Turnstile's api.js is loaded once by SubscribeForm (hero) and renders every .cf-turnstile on the page. -->
+      <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} data-theme="light" data-language={lang}></div>
+      <p class="contact-error" role="alert" hidden></p>
+      <button type="submit" class="btn">{t.button} →</button>
+    </form>
+    <p class="contact-done" role="status" hidden>{t.sent}</p>
   </div>
 </section>
 
@@ -20,10 +49,9 @@ const t = copy(langOf(Astro.currentLocale)).ui.talk;
   }
 
   .card {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: clamp(32px, 5vw, 72px);
     padding: clamp(28px, 4vw, 56px);
     border: 1px solid var(--rule);
     border-radius: 16px;
@@ -31,11 +59,177 @@ const t = copy(langOf(Astro.currentLocale)).ui.talk;
     box-shadow: 0 24px 48px -32px rgba(18, 18, 18, 0.35);
   }
 
-  .eyebrow-rule {
-    align-self: stretch;
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
 
-  .link-arrow {
+  .lede {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--body);
+  }
+
+  .direct {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 8px 0 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .direct .link-arrow {
+    align-self: flex-start;
     font-size: 18px;
   }
+
+  .contact {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .contact[hidden] {
+    display: none;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: 14px;
+  }
+
+  .contact input,
+  .contact select,
+  .contact textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 54px;
+    padding: 14px 16px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px; /* 16px keeps iOS from zooming on focus */
+  }
+
+  .contact textarea {
+    min-height: 140px;
+    resize: vertical;
+  }
+
+  .contact select:invalid,
+  .contact ::placeholder {
+    color: var(--muted);
+  }
+
+  .contact input:focus-visible,
+  .contact select:focus-visible,
+  .contact textarea:focus-visible {
+    outline: none;
+    border-color: var(--blue);
+  }
+
+  .cf-turnstile {
+    min-height: 65px;
+  }
+
+  .contact .btn {
+    align-self: flex-start;
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  .contact-error,
+  .contact-done {
+    margin: 0;
+  }
+
+  .contact-error {
+    font-size: 14px;
+    color: #C2185B;
+  }
+
+  /* The Turnstile widget is a fixed 300px: phones get narrower side padding so it stays inside the card. */
+  @media (max-width: 420px) {
+    .card {
+      padding-inline: 12px;
+    }
+  }
+
+  .contact-done {
+    align-self: center;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+  }
 </style>
+
+<script>
+  // Same pattern as SubscribeForm: client checks, then POST; the Turnstile token is single use, so it is reset on failure.
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  type Turnstile = { reset(el: Element): void };
+
+  document.querySelectorAll<HTMLFormElement>('form[data-contact]').forEach((form) => {
+    const msg = JSON.parse(form.dataset.msg ?? '{}') as Record<string, string>;
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+    const button = form.querySelector<HTMLButtonElement>('button')!;
+    const error = form.querySelector<HTMLElement>('.contact-error')!;
+    const done = form.parentElement!.querySelector<HTMLElement>('.contact-done')!;
+    const say = (text: string, focus?: HTMLElement) => {
+      error.textContent = text;
+      error.hidden = false;
+      focus?.focus();
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (button.disabled) return;
+      const body = {
+        name: field('name').value.trim(),
+        email: field('email').value.trim(),
+        topic: field('topic').value,
+        message: field('message').value.trim(),
+        turnstile: String(new FormData(form).get('cf-turnstile-response') ?? ''),
+      };
+      if (!body.name) return say(msg.name, field('name'));
+      if (!EMAIL.test(body.email)) return say(msg.email, field('email'));
+      if (!body.topic) return say(msg.topic, field('topic'));
+      if (!body.message) return say(msg.message, field('message'));
+      if (!body.turnstile) return say(msg.wait);
+      error.hidden = true;
+
+      button.disabled = true;
+      let status = 0;
+      try {
+        const r = await fetch(form.dataset.api!, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        status = r.status;
+      } catch {
+        // Network error or CORS: handled as a failure below.
+      }
+      button.disabled = false;
+
+      if (status === 200) {
+        form.hidden = true;
+        done.hidden = false;
+        return;
+      }
+      const widget = form.querySelector('.cf-turnstile');
+      if (widget) (window as unknown as { turnstile?: Turnstile }).turnstile?.reset(widget);
+      say(status === 400 ? msg.invalid : status === 403 ? msg.forbidden : status === 429 ? msg.limited : msg.failed);
+    });
+  });
+</script>

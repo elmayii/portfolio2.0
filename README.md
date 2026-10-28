@@ -16,7 +16,7 @@ npm run preview    # serve dist/ locally
 
 | Route | What it is |
 | --- | --- |
-| `/` | Home: hero, Vault card, «The latest cut» (from `GET /posts`), current projects, about, «Let's talk» |
+| `/` | Home: hero, Vault card, «The latest cut» (from `GET /posts`), current projects, about, «Let's talk» (form → `POST /contact`, emailed to `hello@srperera.com`) |
 | `/welcome` | Shown after the email form: confirmation |
 | `/es/`, `/es/welcome` | Spanish twins of `/` and `/welcome` (same pages, copy from `src/data/site.es.ts`). A Spanish browser is sent to `/es/` on its first visit; the header `ES`/`EN` switch stores the choice, which wins |
 | `/guia/<palabra>` | Spanish keyword guide form (noindex): one static page, served for every keyword by a rewrite in `public/_redirects` |
@@ -41,6 +41,7 @@ Copy, links and prices live in `src/data/site.ts`; the Spanish copy in `src/data
 - [x] Placeholders without a value are hidden (reader count, next episode, next pack)
 - [x] Real links for TikTok, X and Substack in `src/data/site.ts`
 - [x] Email form posts to `https://api.srperera.com/lead` (Turnstile + consent); Latest reads the Worker's `GET /posts`
+- [ ] «Let's talk» form live: needs the Worker redeploy with `POST /contact` (Sprint 02 / Batch 08)
 - [ ] Stripe checkout links on `/welcome` and the vault card (vault hidden for now)
 - [ ] PostHog with UTM capture and the event list from the plan
 - [x] Spanish version by browser language (`/es/`; Mario reviews the Spanish copy on the preview before publishing)

@@ -298,7 +298,7 @@ Acceptance:
 
 ### Batch 08 — «Let's talk» form and `POST /contact`
 
-Status: PENDING
+Status: BLOCKED — all ungated work done (2026-10-28); waits for the human's Worker redeploy, then the live checks
 
 System Reference: SYS-01-B02 (contract: workspace `workspace/contracts/sb-01-01.md`, section
 `POST /contact`). Runs after Batch 07.

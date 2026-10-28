@@ -1,4 +1,4 @@
-// Pure logic of POST /lead and GET /posts (no Workers APIs), shared by index.ts and lead.test.ts.
+// Pure logic of POST /lead, POST /contact and GET /posts (no Workers APIs), shared by index.ts and lead.test.ts.
 // Kept out of index.ts because workerd treats every named export of the main module as an entrypoint.
 
 export type Source = 'instagram' | 'tiktok' | 'web';
@@ -75,6 +75,49 @@ export function guideEmail(keyword: string): { subject: string; text: string; ht
 <p style="font-size:12px;color:#666666">Responde a este correo para darte de baja o borrar tus datos.</p>
 </body></html>`;
   return { subject: `Tu guía: ${keyword}`, text, html };
+}
+
+// POST /contact — the «Let's talk» form. Emailed to hello@ only, nothing stored (DECISIONS 2026-10-28).
+export const TOPICS = { baskion: 'Baskion', harness: 'Team harness (CDev)', other: 'Other' } as const;
+export type Topic = keyof typeof TOPICS;
+export interface Contact {
+  name: string;
+  email: string;
+  topic: Topic;
+  message: string;
+  turnstile: string | null;
+}
+
+const text = (v: unknown, max: number) => (typeof v === 'string' && v.trim() && v.length <= max ? v.trim() : null);
+
+export function parseContact(body: unknown): Contact | 'invalid_email' | 'invalid_body' {
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) return 'invalid_body';
+  const b = body as Record<string, unknown>;
+  const name = text(b.name, 100);
+  const message = text(b.message, 5000);
+  const turnstile = b.turnstile ?? null;
+  if (
+    name === null ||
+    message === null ||
+    typeof b.email !== 'string' ||
+    typeof b.topic !== 'string' ||
+    !Object.hasOwn(TOPICS, b.topic) ||
+    (turnstile !== null && (typeof turnstile !== 'string' || turnstile.length > 2048))
+  ) {
+    return 'invalid_body';
+  }
+  const email = b.email.trim();
+  if (email.length > 254 || !EMAIL_RE.test(email)) return 'invalid_email';
+  return { name, email, topic: b.topic as Topic, message, turnstile };
+}
+
+/** Plain-text email to hello@; the visitor goes in reply-to (set by the caller). */
+export function contactEmail(c: Contact): { subject: string; text: string } {
+  const name = c.name.replace(/\s+/g, ' '); // one line: no header injection through the subject
+  return {
+    subject: `Let's talk · ${TOPICS[c.topic]} · ${name}`,
+    text: [`From: ${name} <${c.email}>`, `Topic: ${TOPICS[c.topic]}`, '', c.message, '', '--', 'Sent from the «Let\'s talk» form on srperera.com. Reply to answer.'].join('\n'),
+  };
 }
 
 export interface Post {

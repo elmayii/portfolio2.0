@@ -1,7 +1,16 @@
 // Pure logic of /api/lead. Run: node --test "api/**/*.test.ts"   (Node 24 strips the types; no dependency.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DAILY_CAP, guideEmail, normalizeKeyword, parseLead, toPosts, underDailyCap } from './lead.ts';
+import {
+  DAILY_CAP,
+  contactEmail,
+  guideEmail,
+  normalizeKeyword,
+  parseContact,
+  parseLead,
+  toPosts,
+  underDailyCap,
+} from './lead.ts';
 
 const base = { email: 'Ana@Example.com ', source: 'instagram', consent: true };
 
@@ -83,4 +92,44 @@ test('posts: Substack archive mapped to {title, subtitle, url, date, cover}, max
   assert.equal(toPosts([post(1), post(2), post(3), post(4)]).length, 3);
   assert.deepEqual(toPosts([null, post(1, { canonical_url: 'javascript:alert(1)' }), post(2, { title: 7 })]), []);
   for (const bad of [null, {}, 'x', undefined]) assert.deepEqual(toPosts(bad), []);
+});
+
+const msg = { name: ' Ana Pérez ', email: ' Ana@Example.com ', topic: 'harness', message: ' Hola \n', turnstile: 'tok' };
+
+test('contact: valid body is trimmed, email keeps its case for reply-to', () => {
+  assert.deepEqual(parseContact(msg), {
+    name: 'Ana Pérez',
+    email: 'Ana@Example.com',
+    topic: 'harness',
+    message: 'Hola',
+    turnstile: 'tok',
+  });
+  assert.equal((parseContact({ ...msg, turnstile: undefined }) as { turnstile: unknown }).turnstile, null); // -> 403
+});
+
+test('contact: bad email -> invalid_email, malformed -> invalid_body', () => {
+  assert.equal(parseContact({ ...msg, email: 'nope' }), 'invalid_email');
+  const bad: unknown[] = [
+    null,
+    [],
+    { ...msg, name: '  ' },
+    { ...msg, name: 'x'.repeat(101) },
+    { ...msg, message: '' },
+    { ...msg, message: 'x'.repeat(5001) },
+    { ...msg, email: 1 },
+    { ...msg, topic: 'sales' },
+    { ...msg, topic: 'toString' },
+    { ...msg, turnstile: 1 },
+  ];
+  for (const body of bad) assert.equal(parseContact(body), 'invalid_body', JSON.stringify(body)?.slice(0, 60));
+});
+
+test('contact email: topic in the subject, one-line name, message in the text', () => {
+  const c = parseContact({ ...msg, name: 'Ana\r\nBcc: x@y.z', message: 'Line 1\nLine 2' });
+  assert.ok(typeof c === 'object');
+  const m = contactEmail(c);
+  assert.equal(m.subject, "Let's talk · Team harness (CDev) · Ana Bcc: x@y.z");
+  assert.doesNotMatch(m.subject, /[\r\n]/);
+  assert.match(m.text, /Ana@Example\.com/);
+  assert.match(m.text, /Line 1\nLine 2/);
 });

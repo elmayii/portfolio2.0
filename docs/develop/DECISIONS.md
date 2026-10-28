@@ -27,6 +27,15 @@
   `noindex` until the Vault exists; the welcome email is Spanish; topic keys `baskion`, `harness`,
   `other`.
 
+- 2026-10-28 — «Let's talk» details the plan leaves open (agent, reversible; Sprint 02 / Batch 08): `POST /contact`
+  answers **502 `send_failed`** when the email binding throws (nothing is stored, so a failed send must not read as
+  success; the form shows the error with `hello@srperera.com`) — an addition to contract `sb-01-01`, to be recorded
+  there by the workspace. `name` ≤ 100 and `message` ≤ 5000 chars, trimmed; the visitor's email keeps its case (it is
+  only the reply-to). Subject `Let's talk · <topic> · <name>` (name on one line). Same `WEB_LIMIT` bucket as `/lead`.
+  Turnstile's script stays loaded once by the hero's `SubscribeForm`. `GET /posts`: an empty or failed answer goes out
+  with `Cache-Control: no-store` and is never put in the cache; every cold fetch logs `posts_upstream` (status,
+  Substack's `cf-cache-status`/`age`, raw and mapped counts, no personal data).
+
 - 2026-10-28 — Home rebuild, details the plan leaves open (agent, reversible; Sprint 02 / Batch 07): anchors
   kept and remapped — `#vault` on the Vault card, `#read` on «The latest cut», `#built` on the projects,
   `#work` on «Let's talk»; header gains a Vault link, Builds is labelled Projects. The Spanish Vault button

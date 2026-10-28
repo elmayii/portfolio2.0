@@ -1,8 +1,9 @@
 // srperera-api — POST https://api.srperera.com/lead for ManyChat (X-Lead-Secret), the TikTok guide page and the
-// site's subscribe form (Turnstile + per-IP limit); GET /posts for the site's Latest section.
+// site's subscribe form (Turnstile + per-IP limit); POST /contact for the «Let's talk» form (Turnstile + per-IP
+// limit, emailed to hello@); GET /posts for the site's «The latest cut».
 // Contract: workspace workspace/contracts/sb-01-01.md.
 // Pure logic lives in lead.ts (tested by lead.test.ts: `node --test "api/**/*.test.ts"`).
-import { guideEmail, parseLead, toPosts, underDailyCap } from './lead.ts';
+import { contactEmail, guideEmail, parseContact, parseLead, toPosts, underDailyCap } from './lead.ts';
 
 const FROM = { email: 'guides@mail.srperera.com', name: 'Mario Perera' };
 const REPLY_TO = 'hello@srperera.com';
@@ -49,20 +50,62 @@ async function posts(): Promise<Response> {
   try {
     const r = await fetch(ARCHIVE, { signal: AbortSignal.timeout(5_000) });
     if (!r.ok) throw new Error(String(r.status));
-    const res = Response.json(toPosts(await r.json()), { headers: { 'Cache-Control': 'public, max-age=900' } });
+    const raw: unknown = await r.json();
+    const list = toPosts(raw);
+    // What Substack answered on every cold fetch (no personal data): the evidence trail for the empty-list bug.
+    console.log('posts_upstream', {
+      status: r.status,
+      cache: r.headers.get('cf-cache-status'),
+      age: r.headers.get('age'),
+      raw: Array.isArray(raw) ? raw.length : typeof raw,
+      mapped: list.length,
+    });
+    // An empty list is never cached (DECISIONS 2026-10-28): the next request asks Substack again.
+    if (!list.length) return Response.json([], { headers: { 'Cache-Control': 'no-store' } });
+    const res = Response.json(list, { headers: { 'Cache-Control': 'public, max-age=900' } });
     await cache.put(ARCHIVE, res.clone()); // 15 min (max-age); failures below are not cached
     return res;
   } catch (e) {
     console.error('posts_failed', (e as Error).message);
-    return Response.json([]);
+    return Response.json([], { headers: { 'Cache-Control': 'no-store' } });
   }
+}
+
+/** Web path: Turnstile token + per-IP limit. null = allowed, else the 403/429 response. */
+async function webGate(token: string | null, request: Request, env: Env): Promise<Response | null> {
+  if (!token) return json(403, { ok: false, error: 'forbidden' });
+  const ip = request.headers.get('CF-Connecting-IP') ?? '';
+  if (!(await env.WEB_LIMIT.limit({ key: ip })).success) return json(429, { ok: false, error: 'rate_limited' });
+  if (!(await turnstileOk(token, ip, env))) return json(403, { ok: false, error: 'forbidden' });
+  return null;
+}
+
+async function contact(request: Request, env: Env): Promise<Response> {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return json(400, { ok: false, error: 'invalid_body' });
+  }
+  const c = parseContact(body); // validate before auth: a malformed request never burns a Turnstile token
+  if (typeof c === 'string') return json(400, { ok: false, error: c });
+  const denied = await webGate(c.turnstile, request, env);
+  if (denied) return denied;
+  try {
+    await env.EMAIL.send({ to: REPLY_TO, from: FROM, replyTo: c.email, ...contactEmail(c) });
+  } catch (e) {
+    // Nothing is stored, so a failed send must not look like success: the form shows the error and the address.
+    console.error('contact_send_failed', (e as { code?: string }).code ?? 'unknown');
+    return json(502, { ok: false, error: 'send_failed' });
+  }
+  return json(200, { ok: true });
 }
 
 async function handle(request: Request, env: Env): Promise<Response> {
   const path = new URL(request.url).pathname;
   if (path === '/posts')
     return request.method === 'GET' ? posts() : new Response(null, { status: 405, headers: { Allow: 'GET' } });
-  if (path !== '/lead') return new Response(null, { status: 404 });
+  if (path !== '/lead' && path !== '/contact') return new Response(null, { status: 404 });
   if (request.method === 'OPTIONS')
     return new Response(null, {
       status: 204,
@@ -73,6 +116,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
       },
     });
   if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
+  if (path === '/contact') return contact(request, env);
 
   let body: unknown;
   try {
@@ -87,10 +131,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
   const secret = request.headers.get('X-Lead-Secret');
   const viaSecret = !!secret && !!env.LEAD_SECRET && (await sameSecret(secret, env.LEAD_SECRET));
   if (!viaSecret) {
-    if (!lead.turnstile) return json(403, { ok: false, error: 'forbidden' });
-    const ip = request.headers.get('CF-Connecting-IP') ?? '';
-    if (!(await env.WEB_LIMIT.limit({ key: ip })).success) return json(429, { ok: false, error: 'rate_limited' });
-    if (!(await turnstileOk(lead.turnstile, ip, env))) return json(403, { ok: false, error: 'forbidden' });
+    const denied = await webGate(lead.turnstile, request, env);
+    if (denied) return denied;
   }
 
   const now = new Date().toISOString();

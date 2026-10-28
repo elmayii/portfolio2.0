@@ -3,6 +3,85 @@
 > Handoff log. One entry per meaningful step, **newest first** (the ordering is declared in the
 > protocol; never mix orderings). Do not exaggerate progress.
 
+## 2026-10-28 — Sprint 02 / Batch 08 — «Let's talk» form and `POST /contact` (SYS-01-B02)
+
+Status: BLOCKED — human gate: Worker redeploy (branch `cdev/sprint-02-batch-08`, cut from `cdev/sprint-02-batch-07` @ `acfb789`; not pushed)
+
+Completed:
+- Worker `POST /contact` (`api/src/index.ts`; pure logic `parseContact` / `contactEmail` in `api/src/lead.ts`, contract
+  `sb-01-01`): `{name, email, topic, message, turnstile}`, validation before auth (400 `invalid_body` /
+  `invalid_email`), no token → 403, shared per-IP `WEB_LIMIT` → 429, Turnstile → 403, one plain-text email from
+  `guides@mail.srperera.com` to `hello@srperera.com`, `replyTo` = visitor, subject `Let's talk · <topic> · <name>`;
+  200 `{ok:true}`; other methods 405; preflight 204; CORS only `https://srperera.com`. Nothing stored. Send failure →
+  502 `send_failed` (DECISIONS). The Turnstile + limit block is now one `webGate` shared with `/lead` (same order).
+- `GET /posts`: an empty or failed answer is never cached and goes out with `Cache-Control: no-store`; each cold
+  fetch logs `posts_upstream` (status, Substack's `cf-cache-status`/`age`, raw and mapped counts).
+- «Let's talk» (`LetsTalk.astro`, `#work`, last before the footer, `/` and `/es/`): left eyebrow, title, topics text,
+  "Prefer email?" + `hello@srperera.com`; right name + email, "What's this about?" select (Baskion · harness (CDev) ·
+  other), message, Turnstile, "Send it →". Errors in place (client checks + 400/403/429/other), success replaces the
+  form. Copy in `ui.talk` (`site.ts` + `site.es.ts`). README and DECISIONS updated.
+
+`/posts` root cause (evidence, 2026-10-28 18:13–18:40 UTC):
+- The `200 []` seen after the Batch 05 deploy carried `Cache-Control: public, max-age=900` with no `CF-Cache-Status`:
+  that is a **cold** answer, i.e. the Worker's own fetch to Substack's archive came back as a list `toPosts` mapped to
+  nothing, and the old code then cached that empty list for 15 min (cache hits carry `CF-Cache-Status: HIT`, `Age` and
+  the zone's `max-age=14400`, seen in this run's poll). So the Worker bug is "an empty upstream answer is cached";
+  the trigger is upstream.
+- Not reproducible today: ~25 min of minute-by-minute live polling (two cold Worker fetches at 18:13:09 and 18:28:43,
+  `wrangler tail` attached, version `15ef985c`) and 10+ direct archive calls with Worker-like headers all returned the
+  post. Substack's archive is edge-cached per colo for seconds (`CF-Cache-Status: HIT`, `Age` 0–16,
+  `Cache-Control: no-cache`, `Vary: Accept-Encoding`), so a long-lived stale copy on their side is ruled out; the post
+  is `hidden: true` / `only_subscribers`, the only unusual fields. Why Substack answered empty at those moments is
+  **not proven**. The new `posts_upstream` log tells `raw: 0` (Substack sent nothing) from `raw > 0, mapped: 0` (our
+  mapper dropped it) on the next occurrence.
+- `wrangler dev --remote` probe (to see Substack's answer from Cloudflare's network) hung in this environment (no
+  response in 45 s) — not-run. Workers Logs history via the Cloudflare API: not-run (token lacks
+  `workers-observability`).
+
+Copy worded by the agent (Mario reviews; EN / ES):
+- Topics text: "Baskion and its business lines, a harness so your development team works together on one method
+  (CDev), or anything else about what I do." / "Baskion y sus líneas de negocio, un harness para que tu equipo de
+  desarrollo trabaje junto con un mismo método (CDev), o cualquier otra cosa sobre lo que hago."
+- "Prefer email?" / "¿Prefieres escribir un email?"; fields "Name" / "Nombre", "Email", "What's this about?" / "¿De qué
+  se trata?", "Tell me a bit more" / "Cuéntame un poco más"; button "Send it →" / "Enviar →".
+- Options: "Baskion and its business lines" / "Baskion y sus líneas de negocio"; "A harness for your dev team (CDev)" /
+  "Un harness para tu equipo de desarrollo (CDev)"; "Something else" / "Otra cosa".
+- Success: "Sent. I'll reply from hello@srperera.com." / "Enviado. Te responderé desde hello@srperera.com." (no reply
+  time promised). Errors: name/email/topic/message prompts, and "It didn't go through. Try again in a minute, or write to
+  hello@srperera.com." / "No se ha podido enviar. Inténtalo en un minuto o escribe a hello@srperera.com."
+- Email to hello@ (internal, English): `From: <name> <email>`, `Topic: <label>`, the message, footer "Sent from the
+  «Let's talk» form on srperera.com. Reply to answer."
+
+Verification:
+- `node --test "api/**/*.test.ts"`: pass (10/10, 3 new contact tests). `npx tsc -p api`: pass.
+- `npm run check`: pass (0 errors, 0 warnings, 13 legacy hints). `npm run build`: pass (6 pages, sitemap).
+- `npx wrangler@4 deploy --dry-run`: pass (EMAIL, DB, WEB_LIMIT, var).
+- Local Worker (`wrangler dev --local`, gitignored `api/.dev.vars` with the public always-pass Turnstile secret and
+  `TURNSTILE_HOSTNAMES=example.com`, email simulated): valid body → 200 `{ok:true}` + simulated email `From: "Mario
+  Perera" <guides@mail.srperera.com>`, `To: hello@srperera.com`, `Subject: Let's talk · Team harness (CDev) · Ana
+  Test`, text with the visitor and message: pass. `replyTo` is passed in code but the simulator does not print it
+  (same as Batch 04) — checked live in Gmail after the deploy. Bad email → 400 `invalid_email`; bad topic / not JSON →
+  400 `invalid_body`; no Turnstile → 403; sixth request from one IP in a minute → 429; `GET /contact` → 405; preflight
+  204 with ACAO for srperera.com, none for a foreign origin; `/lead` unchanged (400 / 403): pass.
+- `/posts` local: real archive → 200 cached `max-age=900`; archive forced empty (temporary `offset=50`, reverted) → 200
+  `[]`, `Cache-Control: no-store`, and a second call fetched Substack again (two `posts_upstream raw: 0` lines): pass.
+- Playwright on `npm run preview` (build with the Turnstile test site key), `/` and `/es/` at 1280×800 and 375×812, API
+  routed to the local Worker: «Let's talk» is the last section before the footer; select has the three topics; errors
+  in place step by step (name → email → topic → message); a submit reaches the API (`POST /contact 200`) and shows the
+  success state; mocked 403 / 429 / 502 show their messages; no horizontal scroll; console: no errors or warnings in the
+  flow (only the mocked failures' resource errors): pass. A first 375 run showed the 300px Turnstile widget sticking out
+  of the card; fixed with narrower card padding on phones and re-checked.
+- Evidence: `logs/evidence/02-08/talk-{en,es}-{1280,375}{,-error,-sent}.png`, `talk-en-1280-api-error.png`.
+
+Not run (live, after the redeploy): live `GET /posts` on repeated cold calls; live `POST /contact` without Turnstile →
+403 and preflight; one real message from the live form reaching Gmail (Batch 06 time, real Turnstile).
+
+Blockers (minimum human decision):
+- Redeploy the Worker: `npx wrangler@4 deploy --config "C:/CodeWork/Nuevo Portfolio/landing/portfolio/api/wrangler.jsonc"`.
+
+Next:
+- After the redeploy: the live checks above; then Batch 09.
+
 ## 2026-10-28 — Sprint 02 / Batch 07 — Home rebuilt in the new order (SYS-01-B02)
 
 Status: DONE (branch `cdev/sprint-02-batch-07`, cut from `cdev/sprint-02-batch-06` @ `fb56cd6`; not pushed)
