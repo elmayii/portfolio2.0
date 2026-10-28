@@ -251,7 +251,7 @@ Acceptance:
   browser; socials as in `sb-01-02`; the live form: a real submit (by the human, real Turnstile)
   answers 200 and a `people` row with `source=web` appears in D1.
 
-Runs after Batches 07, 08 and 09 (DECISIONS 2026-10-28: the human holds publishing until the
+Runs after Batches 07 to 11 (DECISIONS 2026-10-28: the human holds publishing until the
 landing corrections are done).
 
 ### Batch 07 — Home rebuilt in the new order
@@ -386,6 +386,69 @@ Acceptance:
   `https://srperera.com/vault/join?from=welcome`.
 - After the human applies the migration and redeploys: a live waitlist submit (Batch 06 time, real
   Turnstile) sets `vault_waitlist_at` in the real D1 and the confirmation reaches the inbox.
+
+### Batch 10 — Project screenshots in «Current projects»
+
+Status: PENDING
+
+System Reference: SYS-01-B02. Runs after Batch 09. Source: the human, 2026-10-28.
+
+Each card of the projects section (Baskion, CDev, Compiss) shows a screenshot of the project.
+The orchestrator took them on 2026-10-28 (Playwright, 1440×900, cookie banner rejected) and left
+them in the workspace, outside this repo:
+`../.playwright-mcp/projects/baskion.png`, `compiss.png` and `cdev-readme.png` (the README header
+of the GitHub repo; `cdev.png` is the file list, kept only as an alternative).
+
+Tasks:
+- Copy them into `src/assets/projects/`, cropping the browser scrollbar on the right if it shows,
+  and render them with `astro:assets` (`<Image>`, sized for the card, `alt` naming the project,
+  lazy loading — they sit below the fold).
+- `projects` in `site.ts` / `site.es.ts` gains the image; the card keeps its link, text and CTA.
+
+Acceptance:
+- `npm run check`, `npm run build` green; generated images are small (each under ~120 KB).
+- Playwright at 1280/375: the three cards show their screenshot, nothing overflows, the link
+  still opens the project.
+
+### Batch 11 — Language from the browser, one URL per page
+
+Status: PENDING
+
+System Reference: SYS-01-B02. Runs after Batch 10. Source: the human, 2026-10-28: "the language
+is not in the route any more; the site detects the browser's language. Only Spanish and English;
+any other browser language falls back to English."
+
+Replaces the public `/es/` routing of Batch 02 (today a head script redirects Spanish browsers
+to `/es/…`). The Spanish build under `/es/` stays as the internal source of the Spanish pages;
+the visitor never sees `/es/` in the address bar.
+
+Tasks:
+- Pages Function `functions/_middleware.ts`: for page requests (no file extension), the language
+  is the `lang` cookie if set, else the first `Accept-Language` entry (`es*` → Spanish, anything
+  else → English). Spanish with a Spanish twin → serve `/es/<path>` from `env.ASSETS` at the same
+  URL; otherwise `next()`. Responses carry `Vary: Accept-Language, Cookie` and
+  `Content-Language`. Assets and `/r/`, `/guia/` (Spanish only) pass through untouched.
+- Any request to `/es/…` → 301 to the same path without `/es/`, setting `lang=es`.
+- The ES/EN switch sets the `lang` cookie (1 year, `SameSite=Lax`) and reloads the same URL;
+  the head redirect script and `localStorage` go.
+- Canonical is the unprefixed URL; hreflang alternates and the sitemap's i18n entries go (one
+  URL per page now). Internal links built with `/es/` become unprefixed.
+- `/vault/join` (Batch 09) follows the same rule.
+
+Gate: a Pages Function is server-side code. The human's request of 2026-10-28 authorizes this one
+(`functions/_middleware.ts`, language only; the Astro build stays static, no adapter).
+
+Known cost, accepted by the human's request: search engines crawl mostly without
+`Accept-Language`, so they index the English version; the Spanish one is served to Spanish
+browsers but is not indexed separately.
+
+Acceptance:
+- `npm run check`, `npm run build` green; `npx wrangler@4 pages dev dist` locally:
+  `curl -H "Accept-Language: es-ES"` on `/`, `/welcome/`, `/vault/join/` → Spanish HTML at the
+  same URL; `fr-FR`, `de`, no header → English; cookie `lang=en` with `es-ES` → English;
+  `/es/welcome/` → 301 to `/welcome/` with the cookie; `/guia/x` and `/r/playbook` unchanged.
+- Playwright at 1280/375 with locale `es-ES` and `en-US`: right language, no `/es/` in the
+  address bar, the switch flips the language and it sticks after reload.
 
 ## PROPOSAL — Next phase drafts (not active)
 

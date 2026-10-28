@@ -2,6 +2,13 @@
 
 > Append decisions as they are made. Format: date — decision — rationale.
 
+- 2026-10-28 — **Language from the browser, not the route** (Batch 11): one URL per page; a Pages
+  Function picks Spanish or English from the `lang` cookie, else `Accept-Language` (`es*` →
+  Spanish, anything else → English); `/es/…` 301s to the unprefixed URL. This Pages Function is
+  authorized by the human's request; the Astro build stays static. Cost: search engines index the
+  English version only. — Human («que la internacionalización sea como la web moderna… el fallback
+  en cualquier otro idioma… va a ser inglés»).
+- 2026-10-28 — **Project cards show a screenshot of each project** (Batch 10). — Human.
 - 2026-10-28 — **Publishing on hold until the landing corrections are done** (Batches 07–09 before
   Batch 06). — Human («falta mucho trabajo en la landing… no voy a desplegar eso todavía»).
 - 2026-10-28 — **Business model:** the Substack newsletter is free (posts explain how to do it);
