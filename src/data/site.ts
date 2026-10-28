@@ -111,7 +111,29 @@ export const pricing = {
   yearlyIntro: 96,
 };
 
-// Contact doors of the "work with me" section.
+// Current projects on the home (DECISIONS 2026-10-28); each line comes from the project's own site or README.
+export const projects = [
+  {
+    name: 'Baskion',
+    url: 'https://baskioninnovation.com',
+    text: 'Cloud, AI and product projects that make your company more efficient.',
+    cta: 'Visit Baskion',
+  },
+  {
+    name: 'CDev',
+    url: 'https://github.com/elmayii/cdev',
+    text: 'Coding agents work in sessions. CDev turns those sessions into continuous development.',
+    cta: 'See it on GitHub',
+  },
+  {
+    name: 'Compiss',
+    url: 'https://compiss.es',
+    text: 'Find a room by compatibility, list one for free or hand over its management.',
+    cta: 'Visit Compiss',
+  },
+];
+
+// Contact doors of the "work with me" section (no longer on the home; kept for «Let's talk», Batch 08).
 export const doors = [
   {
     kicker: 'YOUR BUSINESS SELLS, BUT IT HIT A CEILING',
@@ -136,13 +158,30 @@ export const ui = {
     home: 'Mario Perera, home',
     nav: 'Main',
     read: 'Read',
-    builds: 'Builds',
+    builds: 'Projects',
+    vault: 'Vault',
     work: 'Work with me',
     subscribe: 'Subscribe',
     switch: 'ES', // link to the same page in the other language
     switchName: 'Español',
   },
   footer: { nav: 'Social' },
+  vault: {
+    eyebrow: 'The Vault · for members',
+    title: 'My AI systems, set up by your AI.',
+    text: 'The skills and packs from my videos, connected to your AI. Tell it what your business does and it sets them up with you.',
+    cta: 'Join the Vault',
+    href: '/vault/join',
+  },
+  latest: {
+    eyebrow: 'From the newsletter',
+    title: 'The latest cut.',
+    contents: 'Contents',
+    new: 'New',
+    read: 'Read →',
+  },
+  projects: { eyebrow: 'Projects', title: "Projects I'm working on now." },
+  talk: { eyebrow: 'Get in touch', title: "Let's talk.", email: 'hello@srperera.com' },
   hero: {
     kicker: 'Free newsletter · weekly builds',
     welcome: 'Welcome to the',

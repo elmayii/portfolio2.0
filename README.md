@@ -16,7 +16,7 @@ npm run preview    # serve dist/ locally
 
 | Route | What it is |
 | --- | --- |
-| `/` | Home: hero, how the free guides work, series, latest (from `GET /posts`), builds, work with me |
+| `/` | Home: hero, Vault card, «The latest cut» (from `GET /posts`), current projects, about, «Let's talk» |
 | `/welcome` | Shown after the email form: confirmation |
 | `/es/`, `/es/welcome` | Spanish twins of `/` and `/welcome` (same pages, copy from `src/data/site.es.ts`). A Spanish browser is sent to `/es/` on its first visit; the header `ES`/`EN` switch stores the choice, which wins |
 | `/guia/<palabra>` | Spanish keyword guide form (noindex): one static page, served for every keyword by a rewrite in `public/_redirects` |

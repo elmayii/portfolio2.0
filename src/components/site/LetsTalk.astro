@@ -1,0 +1,41 @@
+---
+import { copy, langOf } from '../../data/i18n';
+
+const t = copy(langOf(Astro.currentLocale)).ui.talk;
+---
+
+<!-- ponytail: title and email only; the topics and the form arrive in Sprint 02 / Batch 08. -->
+<section id="work" class="wrap talk">
+  <div class="card">
+    <p class="eyebrow eyebrow-rule">{t.eyebrow}</p>
+    <h2 class="display-title">{t.title}</h2>
+    <a class="link-arrow" href={`mailto:${t.email}`}>{t.email}</a>
+  </div>
+</section>
+
+<style>
+  .talk {
+    padding-top: 88px;
+    padding-bottom: 88px;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: clamp(28px, 4vw, 56px);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: var(--paper);
+    box-shadow: 0 24px 48px -32px rgba(18, 18, 18, 0.35);
+  }
+
+  .eyebrow-rule {
+    align-self: stretch;
+  }
+
+  .link-arrow {
+    font-size: 18px;
+  }
+</style>

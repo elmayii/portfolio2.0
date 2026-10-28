@@ -5,7 +5,7 @@ World newsletter, free guides delivered by keyword, the paid member vault offer 
 with me" services for companies.
 
 Areas / modules:
-- Home (`/`): Hero + subscribe, How it works, Series + latest (Worker `GET /posts`), Builds, Work with me, footer (Vault hidden)
+- Home (`/`): Hero + subscribe, Vault card (→ `/vault/join`, Batch 09), «The latest cut» (Worker `GET /posts`), current projects (Baskion · CDev · Compiss), about, «Let's talk» (`#work`, form in Batch 08), footer with social icons
 - Subscribe flow (`POST api.srperera.com/lead`, Turnstile + consent) and `/welcome` (confirmation)
 - Free guides: `/guia/<palabra>` (Spanish form) and `/r/<palabra>` (redirect to the Substack post), both in `public/_redirects`
 - SEO head, sitemap, JSON-LD
@@ -29,7 +29,7 @@ ABSENT areas produce open questions, never batches — inventing them is forbidd
 | SEO head, sitemap, JSON-LD | DEFINED | `Layout.astro`, `astro.config.mjs` | — |
 | Subscribe form → `POST /lead` → Substack tab + `/welcome` | DEFINED | `SubscribeForm.astro`, contract `sb-01-01` | — |
 | `/guia/<palabra>` + `/r/<palabra>` (+ 404 «Este post no existe») | DEFINED | `src/pages/guia/index.astro`, `src/pages/404.astro`, `public/_redirects`, DECISIONS 2026-10-27/28 | Which guides exist (one `/r/` line each, target = its Substack post)? |
-| Latest section (Worker `GET /posts`) | DEFINED | `Series.astro`, `api/src/index.ts`, contract `sb-01-01` | — |
+| Latest section (Worker `GET /posts`) | DEFINED | `LatestCut.astro`, `api/src/index.ts`, contract `sb-01-01` | — |
 | `/r/playbook` guide | Removed (2026-10-28) | DECISIONS 2026-10-27: PLAYBOOK discarded; 301 to `/` | — |
 | Toolchain: Astro 7 upgrade + type gate | DEFINED | Gate audit, DECISIONS 2026-10-17 | — |
 | Launch placeholders (`[brackets]`, `#` links) | PARTIAL | README "Before launch", `site.ts` | Real URLs for TikTok, X, Substack; next episode title; next pack name + line; "RADAR #1" target link |

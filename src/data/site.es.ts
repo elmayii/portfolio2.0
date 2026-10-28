@@ -68,6 +68,24 @@ const buildsEs = [
 ];
 export const builds: typeof en.builds = en.builds.map((b, i) => ({ ...b, ...buildsEs[i] }));
 
+export const projects: typeof en.projects = [
+  {
+    ...en.projects[0],
+    text: 'Proyectos de cloud, IA y producto que hacen tu empresa más eficiente.',
+    cta: 'Visita Baskion',
+  },
+  {
+    ...en.projects[1],
+    text: 'Los agentes de código trabajan por sesiones. CDev convierte esas sesiones en desarrollo continuo.',
+    cta: 'Míralo en GitHub',
+  },
+  {
+    ...en.projects[2],
+    text: 'Encuentra habitación por compatibilidad, publica gratis o delega la gestión.',
+    cta: 'Visita Compiss',
+  },
+];
+
 export const doors: typeof en.doors = [
   {
     ...en.doors[0],
@@ -92,12 +110,29 @@ export const ui: typeof en.ui = {
     nav: 'Principal',
     read: 'Leer',
     builds: 'Proyectos',
+    vault: 'Vault',
     work: 'Trabaja conmigo',
     subscribe: 'Suscríbete',
     switch: 'EN',
     switchName: 'English',
   },
   footer: { nav: 'Redes sociales' },
+  vault: {
+    eyebrow: 'El Vault · para miembros',
+    title: 'Mis sistemas de IA, montados por tu IA.',
+    text: 'Las skills y los packs de mis vídeos, conectados a tu IA. Cuéntale a qué se dedica tu negocio y los monta contigo.',
+    cta: 'Únete al Vault',
+    href: '/es/vault/join',
+  },
+  latest: {
+    eyebrow: 'De la newsletter',
+    title: 'Lo último.',
+    contents: 'Contenido',
+    new: 'Nuevo',
+    read: 'Leer →',
+  },
+  projects: { eyebrow: 'Proyectos', title: 'Proyectos en los que trabajo ahora.' },
+  talk: { eyebrow: 'Escríbeme', title: 'Hablemos.', email: 'hello@srperera.com' },
   hero: {
     kicker: 'Newsletter gratis · proyectos cada semana',
     welcome: 'Bienvenido al',

@@ -3,6 +3,75 @@
 > Handoff log. One entry per meaningful step, **newest first** (the ordering is declared in the
 > protocol; never mix orderings). Do not exaggerate progress.
 
+## 2026-10-28 — Sprint 02 / Batch 07 — Home rebuilt in the new order (SYS-01-B02)
+
+Status: DONE (branch `cdev/sprint-02-batch-07`, cut from `cdev/sprint-02-batch-06` @ `fb56cd6`; not pushed)
+
+Completed:
+- Home order, `/` and `/es/`: Hero (copy unchanged, form, consent) → `VaultCard` (`#vault`, "My AI
+  systems, set up by your AI.", "Join the Vault →" to `/vault/join`, `/es/vault/join` in Spanish) →
+  `LatestCut` (`#read`) → `Projects` (`#built`) → `About` (`ui.about` + mark, moved out of
+  `WorkWithMe`) → `LetsTalk` (`#work`, title + `hello@srperera.com`; form in Batch 08) → footer.
+- «The latest cut»: left the newest post's `cover`, else `/favicon.svg` (struck-through SaaS mark) on
+  `--blue-tint`; right "Contents": number, `NEW` tag on the first, title, date, "Read →", one link per
+  post to Substack. Hidden while `/posts` is empty or fails (same script pattern as the old Latest).
+- Projects: Baskion · CDev · Compiss cards (wordmark on a soft brand gradient, one line, dark button),
+  data in `projects` (`site.ts` + `site.es.ts`); "See my GitHub →" kept.
+- Off the home (files stay): `HowItWorks`, `Series`, `Builds`, `WorkWithMe`. "Follow me" not built.
+- Footer socials as inline SVG icons (Simple Icons paths copied from the installed `react-icons/si`,
+  no import, no new dependency), `aria-label` = network name, 44px targets.
+- Header: Read `#read` · Projects `#built` · Vault `#vault` · Work with me `#work` (all anchors kept).
+- Shared classes `.eyebrow-rule` and `.display-title` in `global.css`. README, PRODUCT.md, AGENTS.md
+  (`projects` export) updated.
+
+Copy worded by the agent (Mario reviews; EN / ES):
+- Vault card text: "The skills and packs from my videos, connected to your AI. Tell it what your
+  business does and it sets them up with you." / "Las skills y los packs de mis vídeos, conectados a tu
+  IA. Cuéntale a qué se dedica tu negocio y los monta contigo." (from DECISIONS 2026-10-28 + the old
+  Vault lede). Spanish headline: "Mis sistemas de IA, montados por tu IA." Eyebrow reuses "The Vault ·
+  for members" / "El Vault · para miembros" (ES new).
+- «The latest cut» ES title "Lo último."; eyebrow "From the newsletter" / "De la newsletter";
+  "Contents" / "Contenido"; "New" / "Nuevo".
+- Projects eyebrow "Projects" / "Proyectos"; ES title "Proyectos en los que trabajo ahora."
+- Project lines (taken from each project's own site/README, translated where needed): Baskion "Cloud,
+  AI and product projects that make your company more efficient." (baskioninnovation.com meta); CDev
+  "Coding agents work in sessions. CDev turns those sessions into continuous development." (repo
+  README); Compiss "Find a room by compatibility, list one for free or hand over its management."
+  (compiss.es meta, ES original). Buttons "Visit Baskion" / "See it on GitHub" / "Visit Compiss" and
+  their ES versions.
+- «Let's talk»: eyebrow "Get in touch" / "Escríbeme", ES title "Hablemos.".
+
+Verification:
+- `npm run check`: pass (0 errors, 0 warnings, 13 legacy hints). `npm run build`: pass (6 pages,
+  sitemap written).
+- `/posts` source: the live `https://api.srperera.com/posts` answered `200 []` at run time (the
+  cached-empty case noted in Batch 05; Substack's archive itself lists the post), so the section was
+  correctly hidden; evidence ran against the **local Worker** (`npx wrangler@4 dev --local`, real
+  Substack upstream) → the example post, `cover: null`. Playwright routed the page's `/posts` to it,
+  adding CORS for the local origin.
+- Playwright on `npm run preview` (build with the always-pass Turnstile test key, as in Batch 05),
+  `/` and `/es/` at 1280×800 and 375×812: pass — section order hero → vault → read → built → about →
+  work → footer; no HowItWorks/series/Builds/doors text; Vault button `/vault/join` (`/es/vault/join`;
+  404 on the preview until Batch 09, expected); latest cut shows `01 · NEW · Convierte una tarea
+  repetitiva en una skill de Claude · OCT 27, 2026 · Read →` with the fallback mark, and clicking it
+  opens `https://srperera.substack.com/p/convierte-una-tarea-repetitiva-en`; projects Baskion
+  `baskioninnovation.com` · CDev `github.com/elmayii/cdev` · Compiss `compiss.es`; six footer icons
+  with accessible names; every header anchor resolves to a section (click on Read lands at top 0); no
+  horizontal scroll at either width.
+- Console: no errors on `/` and `/es/` with the test key; only the expected 404 of `/vault/join`. With
+  the real key on 127.0.0.1 the known Turnstile `400020` appears (pre-existing, Batch 05).
+- Evidence: `logs/evidence/02-07/home-{en,es}-{1280,375}{,-full}.png`.
+
+Not run: live `/posts` with a non-empty answer on the real domain (Batch 06, after publishing).
+
+Known:
+- Live `GET /posts` returned `[]` again today: the Worker caches an empty success for 15 min (and the
+  zone stretches it to 4 h). Follow-up for the Worker (not this batch): do not cache an empty list.
+- `#read` points at a hidden section while `/posts` is empty.
+
+Next:
+- Batch 08 («Let's talk» form + `POST /contact`).
+
 ## 2026-10-28 — Sprint 02 re-planned: landing corrections before publishing (SYS-01-B02)
 
 Status: PLANNED

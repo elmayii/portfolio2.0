@@ -256,7 +256,7 @@ landing corrections are done).
 
 ### Batch 07 — Home rebuilt in the new order
 
-Status: PENDING
+Status: DONE (2026-10-28; branch `cdev/sprint-02-batch-07`; self-worded copy listed in AGENT_PROGRESS for review)
 
 System Reference: SYS-01-B02. Runs after Batch 02 (branch from `cdev/sprint-02-batch-06`, which
 holds the Pages fix).

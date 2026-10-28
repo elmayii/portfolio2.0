@@ -27,6 +27,12 @@
   `noindex` until the Vault exists; the welcome email is Spanish; topic keys `baskion`, `harness`,
   `other`.
 
+- 2026-10-28 — Home rebuild, details the plan leaves open (agent, reversible; Sprint 02 / Batch 07): anchors
+  kept and remapped — `#vault` on the Vault card, `#read` on «The latest cut», `#built` on the projects,
+  `#work` on «Let's talk»; header gains a Vault link, Builds is labelled Projects. The Spanish Vault button
+  goes to `/es/vault/join`. Project one-liners come from each project's own site/README. «Let's talk» shows
+  only its title and `hello@srperera.com` until Batch 08. Footer icons are Simple Icons paths copied into
+  `SiteFooter.astro` (no import of `react-icons`). The about block moved to `About.astro`.
 - 2026-10-28 — Node pinned for Cloudflare Pages with `.node-version` = `24.14.0` (agent, reversible; Sprint 02 /
   Batch 06). Pages build image v3 defaults to Node 22.16.0 and Astro 7.4 requires `>=22.22.0`, so every
   `feat/saas-killing-world-alt2` preview failed (`Node.js v22.16.0 is not supported by Astro!`). The v3 image

@@ -1,0 +1,120 @@
+---
+import { copy, langOf } from '../../data/i18n';
+
+const { projects, ui } = copy(langOf(Astro.currentLocale));
+---
+
+<section id="built" class="wrap projects">
+  <div class="head">
+    <p class="eyebrow eyebrow-rule">{ui.projects.eyebrow}</p>
+    <div class="title-row">
+      <h2 class="display-title">{ui.projects.title}</h2>
+      <a class="link-arrow" href="https://github.com/elmayii">{ui.builds.github}</a>
+    </div>
+  </div>
+
+  <div class="grid">
+    {
+      projects.map((p) => (
+        <article>
+          <div class="art" aria-hidden="true">
+            <span>{p.name}</span>
+          </div>
+          <h3 class="sr-only">{p.name}</h3>
+          <p class="text">{p.text}</p>
+          <a class="btn" href={p.url}>{p.cta} →</a>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .projects {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding-top: 88px;
+    padding-bottom: 88px;
+  }
+
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .title-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 20px;
+  }
+
+  article {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 16px 16px 20px;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: var(--paper);
+    box-shadow: 0 24px 48px -36px rgba(18, 18, 18, 0.35);
+  }
+
+  /* Wordmark on a soft gradient, one brand colour mix per card. */
+  .art {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    border-radius: 12px;
+    background:
+      radial-gradient(circle at 22% 18%, rgba(0, 87, 255, 0.3), transparent 55%),
+      radial-gradient(circle at 82% 88%, rgba(0, 87, 255, 0.18), transparent 50%),
+      var(--blue-tint);
+  }
+
+  article:nth-child(2) .art {
+    background:
+      radial-gradient(circle at 25% 20%, rgba(18, 18, 18, 0.16), transparent 55%),
+      radial-gradient(circle at 80% 85%, rgba(0, 87, 255, 0.22), transparent 50%),
+      #EEF0F3;
+  }
+
+  article:nth-child(3) .art {
+    background:
+      radial-gradient(circle at 22% 18%, rgba(255, 51, 102, 0.26), transparent 55%),
+      radial-gradient(circle at 82% 88%, rgba(255, 51, 102, 0.16), transparent 50%),
+      #FFF0F3;
+  }
+
+  .art span {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 30px;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .text {
+    flex: 1;
+    margin: 0 4px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 16px;
+    color: var(--body);
+  }
+
+  .btn {
+    height: 48px;
+    font-size: 15px;
+    background: var(--ink);
+  }
+</style>

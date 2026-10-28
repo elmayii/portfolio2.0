@@ -82,6 +82,29 @@
   text-transform: uppercase;
 }
 
+/* Home sections (Sprint 02 / Batch 07): eyebrow with a hairline to the right, big sentence-case title. */
+.eyebrow-rule {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.eyebrow-rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+.display-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(34px, 4.4vw, 56px);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
 .mono {
   font-family: var(--font-mono);
 }
