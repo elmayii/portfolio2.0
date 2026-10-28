@@ -251,6 +251,136 @@ Acceptance:
   browser; socials as in `sb-01-02`; the live form: a real submit (by the human, real Turnstile)
   answers 200 and a `people` row with `source=web` appears in D1.
 
+Runs after Batches 07, 08 and 09 (DECISIONS 2026-10-28: the human holds publishing until the
+landing corrections are done).
+
+### Batch 07 — Home rebuilt in the new order
+
+Status: PENDING
+
+System Reference: SYS-01-B02. Runs after Batch 02 (branch from `cdev/sprint-02-batch-06`, which
+holds the Pages fix).
+
+Source: the human's corrections of 2026-10-28 (DECISIONS), with Angus Sewell's home as the layout
+reference (screenshots in the workspace `capturas/`). Layout and structure are copied; copy is ours
+(the current hero copy stays).
+
+Tasks:
+- Home order, both languages: Hero (current copy, email form, "free, no spam" line) → Vault card
+  under the hero ("My AI systems, set up by your AI." and a "Join the Vault" button to
+  `/vault/join` — the page arrives in Batch 09; until then the button may 404 on the preview) →
+  «The latest cut» → current projects → SaaS-Killing World block (`ui.about`, mark) → «Let's talk»
+  anchor (filled in Batch 08) → footer.
+- «The latest cut»: replaces the Latest cards. Left, a large image: the newest post's `cover`
+  from `GET /posts`, falling back to a fixed brand image (the struck-through SaaS mark) when it is
+  `null`. Right, a "Contents" list of up to 3 posts: number, `NEW` tag on the first, title, date,
+  "Read →" to the Substack post. Hidden when `/posts` is empty or fails.
+- Current projects ("Projects I'm working on now"), cards like "Brands in the mix": Baskion
+  (left) → `https://baskioninnovation.com`, CDev (middle) → `https://github.com/elmayii/cdev`,
+  Compiss (right) → `https://compiss.es`. Wordmark on a soft gradient, one line each, a button.
+  A "See my GitHub →" link to `https://github.com/elmayii` stays.
+- Removed from the home (components stay in the repo): "How the free guides work"
+  (`HowItWorks`), "Things I've built" and the "Also: Holnix…" line (`Builds`), the four series
+  (`Series` minus its Latest part), "Two ways to work with me" (`doors`; its topics move to
+  «Let's talk» in Batch 08). The "follow me" section with each network's latest posts is **not
+  built** now.
+- Footer: social links as icons (inline SVG, `aria-label` with the network's name), no names.
+- Header anchors follow the new sections; anchors that no longer exist are removed or remapped
+  (`#read` → «The latest cut», `#work` → «Let's talk»).
+
+Acceptance:
+- `npm run check`, `npm run build` green; Playwright on the preview at 1280/375, `/` and `/es/`:
+  the sections appear in exactly the order above; no HowItWorks, Builds, series or doors; the
+  Vault card links to `/vault/join`; «The latest cut» shows the example post with the fallback
+  image (fed by the live `/posts` or the local Worker) and its "Read →" opens the Substack post;
+  the three project cards are Baskion · CDev · Compiss with those URLs; footer icons with
+  accessible names; no horizontal scroll; every header anchor lands on a section.
+
+### Batch 08 — «Let's talk» form and `POST /contact`
+
+Status: PENDING
+
+System Reference: SYS-01-B02 (contract: workspace `workspace/contracts/sb-01-01.md`, section
+`POST /contact`). Runs after Batch 07.
+
+Decided 2026-10-28 (DECISIONS): the message goes by email only (no D1 table); the visible
+alternative is `hello@srperera.com`, with no promised reply time.
+
+Tasks:
+- Worker `POST /contact` (in `api/`, contract `sb-01-01`): `{name, email, topic, message,
+  turnstile}`; Turnstile + the existing per-IP limit; validation (400 `invalid_body` /
+  `invalid_email`), 403, 429 as `/lead`; sends one email through the `EMAIL` binding from
+  `guides@mail.srperera.com` to `hello@srperera.com`, `reply-to` = the visitor's email, subject
+  with the topic; plain text. `topic` ∈ `baskion` · `harness` · `other`. CORS only
+  `https://srperera.com`. Pure logic tested in `api/` with `node --test`.
+- «Let's talk» section, last before the footer (anchor `#work`), layout like Angus's: left, title,
+  a short text naming the topics — Baskion and its business lines, a harness so your development
+  team works together on one method (CDev), anything else about what Mario does — and
+  `hello@srperera.com`; right, name, email, "What's this about?" select (the three topics), message,
+  Turnstile, "Send it". Success and error states in place. Both languages.
+- Redeploy of the Worker: prepared, executed by the human (the permission system blocks the
+  agent's `wrangler deploy`).
+
+Acceptance:
+- `node --test "api/**/*.test.ts"`, `npx tsc -p api`, `npm run check`, `npm run build`,
+  `npx wrangler@4 deploy --dry-run` green.
+- Local Worker: valid body → 200 and a simulated email to `hello@` with the visitor as reply-to;
+  bad email → 400; no Turnstile → 403; sixth request in a minute → 429; `GET` → 405.
+- Playwright at 1280/375, `/` and `/es/`: the section is last before the footer; select with the
+  three topics; error states; a submit with the test key reaches the API.
+- After the human's redeploy: live `POST /contact` without Turnstile → 403 and preflight OK; one
+  real message from the live form (Batch 06 time, real Turnstile) reaches the human's Gmail.
+
+### Batch 09 — Vault offer: `/welcome`, `/vault/join` and the welcome email
+
+Status: PENDING
+
+System Reference: SYS-01-B02 (contract: workspace `workspace/contracts/sb-01-01.md`, `vault`
+field and `people.vault_waitlist_at`). Runs after Batch 08.
+
+Source: the human's decisions of 2026-10-28 (DECISIONS): Substack is free (posts explain how);
+the paid Vault gives the results — skills and packs taken from the videos, the connector to your
+AI, and the full guide with PDF and prompts behind each post. Price, individuals only: **10 €/month,
+96 €/year** (company prices later, not now). The Vault does not exist yet: joining means the
+**waitlist**. References: `angussewell.com/welcome` and `vault.angussewell.com/join` (structure
+only; our copy).
+
+Tasks:
+- `/welcome` (both languages), structure like Angus's: "You're in" + confirm in the Substack tab
+  (Batch 05 copy) → the Vault offer (what it is, the two prices, 3 benefits) → what's inside, by
+  kind of piece, **no invented pack names** → prices again → 3 FAQ (what you get, the free posts
+  keep coming, cancel anytime) → "No thanks, I'll stay free" back to `/`. Plan buttons go to
+  `/vault/join`. Uses `pricing` in `site.ts` (set to 10 / 96, currency €; the old $ intro values go).
+- `/vault/join` (both languages, `noindex` until the Vault exists), structure like Angus's join
+  page: hero (get the services I built in my posts, ready, connected to your AI) → how it works in 3
+  steps → what's inside (kinds of pieces, no names) → join (the two prices) → FAQ. The join action
+  is a **waitlist form**: email + consent + Turnstile → `POST /lead` with `source: web` and
+  `vault: true`. With `?from=welcome` (the link in the welcome email) the page opens straight on
+  the prices and the waitlist form.
+- Worker: `vault: true` sets `people.vault_waitlist_at` (first time only) and sends a short
+  Spanish confirmation from `guides@` ("you're on the Vault list; I'll write when it opens"; reply
+  to unsubscribe); no guide email for that request. Schema change in `api/schema.sql` plus a
+  migration file; applying it to the real D1 (`npx wrangler@4 d1 execute srperera --remote
+  --file …`) and the redeploy are **prepared, executed by the human**.
+- Substack welcome email (free subscribers), Spanish, adapted from the reference the human pasted
+  on 2026-10-28 (our words): what the newsletter is, what free gets you, the Vault and its link
+  `https://srperera.com/vault/join?from=welcome`, reply to tell me what you build, Mario.
+  Delivered as a text file in `docs/develop/reports/`; pasting it into Substack's settings is the
+  human's (Substack settings are a gate).
+
+Acceptance:
+- `node --test "api/**/*.test.ts"` (waitlist logic), `npx tsc -p api`, `npm run check`,
+  `npm run build`, `npx wrangler@4 deploy --dry-run` green.
+- Local Worker with the migration applied locally: `vault: true` → 200, `vault_waitlist_at` set
+  once, one confirmation email simulated, no guide email; a second request keeps the first date.
+- Playwright at 1280/375: `/welcome`, `/es/welcome`, `/vault/join`, `/es/vault/join` follow the
+  order above with 10 € and 96 €; no pack names; `?from=welcome` lands on the prices; the waitlist
+  form shows errors and reaches the API with the test key; "No thanks" goes to `/`.
+- The welcome email text exists in `docs/develop/reports/` and its link is
+  `https://srperera.com/vault/join?from=welcome`.
+- After the human applies the migration and redeploys: a live waitlist submit (Batch 06 time, real
+  Turnstile) sets `vault_waitlist_at` in the real D1 and the confirmation reaches the inbox.
+
 ## PROPOSAL — Next phase drafts (not active)
 
 - Hero photo weight: `HeroImage.jpg` is 1706×2560 / 390KB, shown at ≤420×525 CSS px; a ~840px

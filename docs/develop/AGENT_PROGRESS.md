@@ -3,6 +3,20 @@
 > Handoff log. One entry per meaningful step, **newest first** (the ordering is declared in the
 > protocol; never mix orderings). Do not exaggerate progress.
 
+## 2026-10-28 — Sprint 02 re-planned: landing corrections before publishing (SYS-01-B02)
+
+Status: PLANNED
+
+Completed:
+- New Batches 07 (home rebuilt), 08 («Let's talk» + `POST /contact`) and 09 (Vault offer:
+  `/welcome`, `/vault/join` waitlist, Substack welcome email), all `PENDING`, System Reference
+  SYS-01-B02, contract `sb-01-01` extended in the workspace. Batch 06 now runs after 09: the human
+  holds publishing (DECISIONS 2026-10-28).
+
+Next:
+- `/cdev` on Batch 07, branched from `cdev/sprint-02-batch-06`. Batches 08 and 09 end with a
+  human-run redeploy (09 also a human-run D1 migration).
+
 ## 2026-10-28 — Sprint 02 / Batch 06 — Publish the new site on srperera.com (SYS-01-B02)
 
 Status: BLOCKED (branch `cdev/sprint-02-batch-06`, cut from `cdev/sprint-02-batch-02` @ `67fb555`) — the

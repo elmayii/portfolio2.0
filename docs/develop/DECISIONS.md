@@ -2,6 +2,31 @@
 
 > Append decisions as they are made. Format: date — decision — rationale.
 
+- 2026-10-28 — **Publishing on hold until the landing corrections are done** (Batches 07–09 before
+  Batch 06). — Human («falta mucho trabajo en la landing… no voy a desplegar eso todavía»).
+- 2026-10-28 — **Business model:** the Substack newsletter is free (posts explain how to do it);
+  the paid Vault gives the results: skills and packs taken from the videos, the connector to your
+  AI, and the full guide with PDF and prompts behind each post. Individuals only for now: **10 €/month,
+  96 €/year**; company prices later. Whether some posts expire is open. Replaces the 2026-10-26
+  "Vault free for the list" idea. — Human.
+- 2026-10-28 — Home corrections (Batch 07), with Angus Sewell's home as the layout reference and our
+  own copy: Vault card under the hero; «The latest cut» from `/posts` (newest post's cover, brand
+  image fallback); the "follow me" section with each network's latest posts is not built now; current
+  projects Baskion (`https://baskioninnovation.com`) · CDev (`https://github.com/elmayii/cdev`) ·
+  Compiss (`https://compiss.es`); out of the home: HowItWorks, Builds, the four series, the two
+  doors; SaaS-Killing World block right before «Let's talk»; footer socials as icons. — Human;
+  the Compiss and CDev URLs found by the agent in the human's GitHub and confirmed live.
+- 2026-10-28 — «Let's talk» (Batch 08): Worker `POST /contact` emails `hello@srperera.com` only (no D1
+  table); visible alternative `hello@srperera.com`, no promised reply time; topics Baskion · team
+  harness (CDev) · other. — Human (options chosen).
+- 2026-10-28 — Vault offer (Batch 09): `/welcome` and `/vault/join` like Angus's; joining = waitlist
+  (`people.vault_waitlist_at`, set by `POST /lead` with `vault: true`) plus a short confirmation
+  email; no invented pack names; the Substack welcome email invites to `/vault/join?from=welcome`,
+  which opens on the prices. — Human (options chosen; the welcome-email mechanism is his finding).
+- 2026-10-28 — Assumptions (no question): currency €; no new-reader discount; `/vault/join` is
+  `noindex` until the Vault exists; the welcome email is Spanish; topic keys `baskion`, `harness`,
+  `other`.
+
 - 2026-10-28 — Node pinned for Cloudflare Pages with `.node-version` = `24.14.0` (agent, reversible; Sprint 02 /
   Batch 06). Pages build image v3 defaults to Node 22.16.0 and Astro 7.4 requires `>=22.22.0`, so every
   `feat/saas-killing-world-alt2` preview failed (`Node.js v22.16.0 is not supported by Astro!`). The v3 image
