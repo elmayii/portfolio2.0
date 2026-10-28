@@ -62,7 +62,7 @@ package manager: **npm** (`package-lock.json`).
 - **Responsive is load-bearing:** recent work tunes phone widths (the header wordmark shrinks
   so Subscribe stays on one line). Every UI change is checked at 375px.
 - **Legacy:** `src/components/*.tsx`, `Canvas/`, `src/hooks/`, `Welcome.astro`, `src/assets/`
-  are the old portfolio — unused. Do not extend them; deleting them is a gate.
+  (except `src/assets/projects/`, the project screenshots of Sprint 02 / Batch 10) are the old portfolio — unused. Do not extend them; deleting them is a gate.
 - **Env:** `PUBLIC_SUBSTACK_URL` (optional). When it is set, the subscribe form also opens
   Substack; it always redirects to `/welcome?source=<source>`.
 

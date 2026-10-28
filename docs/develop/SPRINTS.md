@@ -389,7 +389,7 @@ Acceptance:
 
 ### Batch 10 — Project screenshots in «Current projects»
 
-Status: PENDING
+Status: DONE
 
 System Reference: SYS-01-B02. Runs after Batch 09. Source: the human, 2026-10-28.
 

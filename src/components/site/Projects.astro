@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { copy, langOf } from '../../data/i18n';
 
 const { projects, ui } = copy(langOf(Astro.currentLocale));
@@ -17,9 +18,15 @@ const { projects, ui } = copy(langOf(Astro.currentLocale));
     {
       projects.map((p) => (
         <article>
-          <div class="art" aria-hidden="true">
-            <span>{p.name}</span>
-          </div>
+          <Image
+            class="shot"
+            src={p.image}
+            alt={`${ui.projects.shot} ${p.name}`}
+            width={800}
+            widths={[400, 800]}
+            sizes="(min-width: 1100px) 380px, (min-width: 720px) 45vw, 100vw"
+            loading="lazy"
+          />
           <h3 class="sr-only">{p.name}</h3>
           <p class="text">{p.text}</p>
           <a class="btn" href={p.url}>{p.cta} →</a>
@@ -69,38 +76,16 @@ const { projects, ui } = copy(langOf(Astro.currentLocale));
     box-shadow: 0 24px 48px -36px rgba(18, 18, 18, 0.35);
   }
 
-  /* Wordmark on a soft gradient, one brand colour mix per card. */
-  .art {
-    display: grid;
-    place-items: center;
+  /* Screenshot of the project, cropped to the card from the top. */
+  .shot {
+    display: block;
+    width: 100%;
+    height: auto;
     aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+    border: 1px solid var(--rule);
     border-radius: 12px;
-    background:
-      radial-gradient(circle at 22% 18%, rgba(0, 87, 255, 0.3), transparent 55%),
-      radial-gradient(circle at 82% 88%, rgba(0, 87, 255, 0.18), transparent 50%),
-      var(--blue-tint);
-  }
-
-  article:nth-child(2) .art {
-    background:
-      radial-gradient(circle at 25% 20%, rgba(18, 18, 18, 0.16), transparent 55%),
-      radial-gradient(circle at 80% 85%, rgba(0, 87, 255, 0.22), transparent 50%),
-      #EEF0F3;
-  }
-
-  article:nth-child(3) .art {
-    background:
-      radial-gradient(circle at 22% 18%, rgba(255, 51, 102, 0.26), transparent 55%),
-      radial-gradient(circle at 82% 88%, rgba(255, 51, 102, 0.16), transparent 50%),
-      #FFF0F3;
-  }
-
-  .art span {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: 30px;
-    letter-spacing: -0.02em;
-    color: var(--ink);
   }
 
   .text {

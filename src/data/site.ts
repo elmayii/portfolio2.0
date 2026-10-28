@@ -2,6 +2,10 @@
 // Anything in [brackets] is a placeholder to fill before launch; an empty value is not rendered.
 // English copy; src/data/site.es.ts mirrors every export in Spanish for /es/ (src/data/i18n.ts picks one).
 
+import baskionShot from '../assets/projects/baskion.png';
+import cdevShot from '../assets/projects/cdev.png';
+import compissShot from '../assets/projects/compiss.png';
+
 export const site = {
   name: 'Mario Perera',
   handle: 'sr_perera',
@@ -108,21 +112,25 @@ export const checkout = { monthly: '', yearly: '' };
 export const pricing = { monthly: 10, yearly: 96, currency: '€' };
 
 // Current projects on the home (DECISIONS 2026-10-28); each line comes from the project's own site or README.
+// Screenshots taken 2026-10-28 (site hero; CDev: README header on GitHub).
 export const projects = [
   {
     name: 'Baskion',
+    image: baskionShot,
     url: 'https://baskioninnovation.com',
     text: 'Cloud, AI and product projects that make your company more efficient.',
     cta: 'Visit Baskion',
   },
   {
     name: 'CDev',
+    image: cdevShot,
     url: 'https://github.com/elmayii/cdev',
     text: 'Coding agents work in sessions. CDev turns those sessions into continuous development.',
     cta: 'See it on GitHub',
   },
   {
     name: 'Compiss',
+    image: compissShot,
     url: 'https://compiss.es',
     text: 'Find a room by compatibility, list one for free or hand over its management.',
     cta: 'Visit Compiss',
@@ -247,7 +255,7 @@ export const ui = {
     new: 'New',
     read: 'Read →',
   },
-  projects: { eyebrow: 'Projects', title: "Projects I'm working on now." },
+  projects: { eyebrow: 'Projects', title: "Projects I'm working on now.", shot: 'Screenshot of' },
   talk: {
     eyebrow: 'Get in touch',
     title: "Let's talk.",

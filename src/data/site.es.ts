@@ -201,7 +201,7 @@ export const ui: typeof en.ui = {
     new: 'Nuevo',
     read: 'Leer →',
   },
-  projects: { eyebrow: 'Proyectos', title: 'Proyectos en los que trabajo ahora.' },
+  projects: { eyebrow: 'Proyectos', title: 'Proyectos en los que trabajo ahora.', shot: 'Captura de' },
   talk: {
     eyebrow: 'Escríbeme',
     title: 'Hablemos.',

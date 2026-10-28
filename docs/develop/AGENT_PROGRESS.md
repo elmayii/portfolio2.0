@@ -3,6 +3,38 @@
 > Handoff log. One entry per meaningful step, **newest first** (the ordering is declared in the
 > protocol; never mix orderings). Do not exaggerate progress.
 
+## 2026-10-28 — Sprint 02 / Batch 10 — Project screenshots in «Current projects» (SYS-01-B02)
+
+Status: DONE (branch `cdev/sprint-02-batch-10`, cut from `cdev/sprint-02-batch-09` @ `b66cb1c`; not pushed)
+
+Completed:
+- `src/assets/projects/`: `baskion.png` and `compiss.png` (orchestrator's 1440×900 captures, browser scrollbar
+  cropped → 1425×900, done with the `sharp` Astro already ships, from a temporary script outside the repo) and
+  `cdev.png` (copy of `cdev-readme.png`, README header, 886×620). Sources stay in the workspace's `.playwright-mcp/`.
+- `projects` in `site.ts` gains `image` (imported `ImageMetadata`); `site.es.ts` inherits it through the spread.
+  `ui.projects.shot` = "Screenshot of" / "Captura de" for the `alt`.
+- `Projects.astro`: the wordmark-on-gradient `.art` block is replaced by `<Image>` from `astro:assets` (`width` 800,
+  `widths` 400/800, `sizes`, `loading="lazy"`), 16:10 `object-fit: cover` from the top, rule border, 12px radius.
+  Link, text and CTA untouched. No new dependency.
+- `AGENTS.md`: `src/assets/projects/` excluded from the "legacy, do not extend" note (the batch puts assets there).
+
+Verification:
+- `npm run check`: pass (0 errors, 0 warnings, 13 legacy hints). `npm run build`: pass (8 pages, sitemap written).
+- Generated images (webp): baskion 13.7 KB (400w) / 37.4 KB (800w); cdev 12.5 KB / 40.2 KB; compiss 9.5 KB /
+  24.6 KB — all under 120 KB.
+- Playwright on `astro preview` (:4341), 1280×800 and 375×812, `/` (context locale `en-US`) and `/es/`: the three
+  cards show their screenshot (loaded, `alt` "Screenshot of …" / "Captura de …"), each image inside its card
+  (337×210 at 1280, 278×174 at 375), no horizontal overflow; CTAs keep their hrefs; clicking them navigates to
+  `https://baskioninnovation.com/`, `https://github.com/elmayii/cdev`, `https://compiss.es/`: pass.
+- Console: only the pre-existing local-origin errors (CORS on `api.srperera.com/posts` from 127.0.0.1, Turnstile
+  `400020` — Batch 05/08); none from this batch.
+- Evidence: `logs/evidence/02-10/projects-{en,es}-{1280,375}.png`.
+
+Notes:
+- The browser in the evidence session is Spanish, so `/` redirects to `/es/` without an `en-US` locale (Batch 02
+  head script; Batch 11 replaces it).
+- Repo-side PNG sources are 309 KB / 67 KB / 492 KB (not shipped; only the webp derivatives are).
+
 ## 2026-10-28 — Sprint 02 / Batch 09 — Vault offer: `/welcome`, `/vault/join` and the welcome email (SYS-01-B02)
 
 Status: BLOCKED — human gates: remote D1 migration, Worker redeploy, pasting the welcome email in Substack (branch
