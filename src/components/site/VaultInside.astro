@@ -1,0 +1,68 @@
+---
+import { copy, langOf } from '../../data/i18n';
+
+const t = copy(langOf(Astro.currentLocale)).ui.offer;
+---
+
+<!-- What's inside the Vault, by kind of piece: no pack names (DECISIONS 2026-10-28). -->
+<section class="wrap inside">
+  <p class="eyebrow eyebrow-rule">{t.insideEyebrow}</p>
+  <h2 class="display-title">{t.insideTitle}</h2>
+  <ol class="grid">
+    {
+      t.inside.map((item, i) => (
+        <li>
+          <span class="mono num">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .inside {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 16px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 24px;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: var(--paper);
+  }
+
+  .num {
+    font-size: 13px;
+    color: var(--blue);
+  }
+
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 22px;
+  }
+
+  p {
+    margin: 0;
+    color: var(--body);
+  }
+</style>

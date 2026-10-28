@@ -34,6 +34,16 @@
   `noindex` until the Vault exists; the welcome email is Spanish; topic keys `baskion`, `harness`,
   `other`.
 
+- 2026-10-28 — Vault waitlist, details the plan leaves open (agent, reversible; Sprint 02 / Batch 09): the
+  confirmation email goes only when the request **sets** `vault_waitlist_at` (D1 `meta.changes`), so `sent` is
+  `true` the first time and `false` on a repeat (the form says "already on the list"); a failed send leaves the date
+  set (the person stays on the list). `vault` must be a boolean when present (else 400 `invalid_body`). With
+  `vault: true` no guide email is sent even if a `keyword` comes along; the request row is still recorded. The
+  migration lives in `api/migrations/0001_vault_waitlist.sql` (`ALTER TABLE … ADD COLUMN`, for a D1 created before
+  Batch 09 only; it errors if run twice) and `schema.sql` carries the column for fresh databases. The waitlist form is
+  `SubscribeForm` with a `vault` prop (no Substack tab, confirmation in place), not a new form. `/vault/join` stays out
+  of the sitemap like the other noindex pages. Yearly card shows "8 € per month, billed yearly" (96 / 12). Old `$`
+  intro prices removed; the unused `Vault.astro` now reads the € prices.
 - 2026-10-28 — «Let's talk» details the plan leaves open (agent, reversible; Sprint 02 / Batch 08): `POST /contact`
   answers **502 `send_failed`** when the email binding throws (nothing is stored, so a failed send must not read as
   success; the form shows the error with `hello@srperera.com`) — an addition to contract `sb-01-01`, to be recorded

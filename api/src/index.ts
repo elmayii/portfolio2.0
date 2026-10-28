@@ -1,9 +1,9 @@
-// srperera-api — POST https://api.srperera.com/lead for ManyChat (X-Lead-Secret), the TikTok guide page and the
-// site's subscribe form (Turnstile + per-IP limit); POST /contact for the «Let's talk» form (Turnstile + per-IP
+// srperera-api — POST https://api.srperera.com/lead for ManyChat (X-Lead-Secret), the TikTok guide page, the
+// site's subscribe form and the Vault waitlist (`vault: true`) (Turnstile + per-IP limit); POST /contact for the «Let's talk» form (Turnstile + per-IP
 // limit, emailed to hello@); GET /posts for the site's «The latest cut».
 // Contract: workspace workspace/contracts/sb-01-01.md.
 // Pure logic lives in lead.ts (tested by lead.test.ts: `node --test "api/**/*.test.ts"`).
-import { contactEmail, guideEmail, parseContact, parseLead, toPosts, underDailyCap } from './lead.ts';
+import { contactEmail, guideEmail, parseContact, parseLead, toPosts, underDailyCap, vaultEmail } from './lead.ts';
 
 const FROM = { email: 'guides@mail.srperera.com', name: 'Mario Perera' };
 const REPLY_TO = 'hello@srperera.com';
@@ -136,8 +136,9 @@ async function handle(request: Request, env: Env): Promise<Response> {
   }
 
   const now = new Date().toISOString();
-  // One transaction: upsert the person, count today's earlier requests, record this one.
-  const [, prior] = await env.DB.batch<{ n: number }>([
+  // One transaction: upsert the person, count today's earlier requests, record this one, and with `vault`
+  // mark the waitlist date (first time only: an existing date is kept).
+  const [, prior, , joined] = await env.DB.batch<{ n: number }>([
     env.DB.prepare(
       `INSERT INTO people (email, source, consent_at, substack, created_at, updated_at)
        VALUES (?1, ?2, ?3, NULL, ?3, ?3)
@@ -152,12 +153,27 @@ async function handle(request: Request, env: Env): Promise<Response> {
       lead.source,
       now,
     ),
+    ...(lead.vault
+      ? [
+          env.DB.prepare(
+            'UPDATE people SET vault_waitlist_at = ?2, updated_at = ?2 WHERE email = ?1 AND vault_waitlist_at IS NULL',
+          ).bind(lead.email, now),
+        ]
+      : []),
   ]);
 
+  // Vault: one confirmation, only when this request put the person on the list; never a guide email.
+  const mail = lead.vault
+    ? joined?.meta.changes
+      ? vaultEmail()
+      : null
+    : lead.keyword !== null && underDailyCap(prior.results[0]?.n ?? 0)
+      ? guideEmail(lead.keyword)
+      : null;
   let sent = false;
-  if (lead.keyword !== null && underDailyCap(prior.results[0]?.n ?? 0)) {
+  if (mail) {
     try {
-      await env.EMAIL.send({ to: lead.email, from: FROM, replyTo: REPLY_TO, ...guideEmail(lead.keyword) });
+      await env.EMAIL.send({ to: lead.email, from: FROM, replyTo: REPLY_TO, ...mail });
       sent = true;
     } catch (e) {
       // The lead is stored; report sent=false. Log the error code only, never the address.

@@ -1,0 +1,114 @@
+---
+import { pricing } from '../../data/site';
+import { copy, langOf } from '../../data/i18n';
+
+interface Props {
+  href?: string; // plan buttons go here (/welcome); without it the cards have no button (/vault/join has the form)
+  heading?: boolean;
+}
+
+const { href, heading = false } = Astro.props;
+const { ui } = copy(langOf(Astro.currentLocale));
+const t = ui.offer;
+const plans = [
+  { name: t.monthly, amount: pricing.monthly, per: t.perMonth, note: '' },
+  { name: t.yearly, amount: pricing.yearly, per: t.perYear, note: `${pricing.yearly / 12} ${pricing.currency} ${t.yearlyNote}` },
+];
+---
+
+<!-- The two Vault prices (individuals only, DECISIONS 2026-10-28). -->
+<div class="plans">
+  {
+    heading && (
+      <div class="head">
+        <p class="eyebrow eyebrow-rule">{t.plansEyebrow}</p>
+        <h2 class="display-title">{t.plansTitle}</h2>
+      </div>
+    )
+  }
+  <div class="grid">
+    {
+      plans.map((p) => (
+        <div class="plan">
+          <p class="eyebrow">{p.name}</p>
+          <p class="price">
+            <span class="amount">
+              {p.amount} {pricing.currency}
+            </span>
+            <span>{p.per}</span>
+          </p>
+          {p.note && <p class="note">{p.note}</p>}
+          {href && (
+            <a class="btn" href={href}>
+              {t.cta} →
+            </a>
+          )}
+        </div>
+      ))
+    }
+  </div>
+  <p class="small">{t.individuals}</p>
+</div>
+
+<style>
+  .plans {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 16px;
+  }
+
+  .plan {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: var(--paper);
+  }
+
+  .plan .eyebrow {
+    color: var(--blue);
+  }
+
+  .price {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .amount {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(40px, 5vw, 56px);
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .note,
+  .small {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .plan .btn {
+    margin-top: auto; /* buttons line up whether or not the card has a note */
+    background: var(--ink);
+  }
+</style>

@@ -1,0 +1,33 @@
+Correo de bienvenida de Substack (suscriptores gratis) — Sprint 02 / Batch 09
+=============================================================================
+
+Dónde se pega (lo hace Mario; los ajustes de Substack son un gate):
+srperera.substack.com → Settings → Emails → "Welcome email" (el de los suscriptores gratis).
+Revisa el texto antes de pegarlo; está escrito por el agente a partir del plan, no del texto de
+referencia que pegaste el 2026-10-28 (no está en el repo).
+
+Asunto:
+Bienvenido a SaaS-Killing World
+
+Cuerpo:
+-----------------------------------------------------------------------------
+Hola,
+
+Gracias por suscribirte a SaaS-Killing World.
+
+Aquí reconstruyo con IA las apps que pagas cada mes y te enseño exactamente cómo lo hago: qué
+funcionó, qué no y cuánto me ahorré. Cada post explica el proceso paso a paso.
+
+Lo gratis es tuyo y lo seguirá siendo: todos los posts llegan a tu correo, sin pagar nada.
+
+Si además quieres el resultado y no solo la explicación, estoy preparando el Vault: las skills y
+los packs que construyo en los vídeos, el conector a tu IA y la guía completa de cada post, en PDF
+y con todos los prompts. Cuesta 10 €/mes o 96 €/año y aún no está abierto; si te apuntas a la lista,
+te escribo el día que abra:
+https://srperera.com/vault/join?from=welcome
+
+Una cosa más: responde a este correo y cuéntame qué estás construyendo o qué app te gustaría dejar
+de pagar. Leo todas las respuestas.
+
+Mario
+-----------------------------------------------------------------------------

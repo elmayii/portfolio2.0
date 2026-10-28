@@ -8,9 +8,11 @@ interface Props {
   button?: string;
   // Spanish keyword guide (/guia/<palabra>): source tiktok, keyword set by the page, confirmation in place.
   guide?: boolean;
+  // Vault waitlist (/vault/join): POST /lead with vault: true, no Substack, confirmation in place.
+  vault?: boolean;
 }
 
-const { id, source, guide = false } = Astro.props;
+const { id, source, guide = false, vault = false } = Astro.props;
 const lang = guide ? 'es' : langOf(Astro.currentLocale);
 
 const msg = guide
@@ -29,7 +31,9 @@ const msg = guide
       sent: 'Te lo he enviado. Revisa tu correo (y la pestaña de promociones).',
       already: 'Ya te lo envié hoy. Revisa tu correo (y la pestaña de promociones).',
     }
-  : copy(lang).ui.form;
+  : vault
+    ? copy(lang).ui.join.form
+    : copy(lang).ui.form;
 const button = Astro.props.button ?? msg.button;
 ---
 
@@ -39,7 +43,8 @@ const button = Astro.props.button ?? msg.button;
   data-source={source}
   data-lead={guide ? 'tiktok' : 'web'}
   data-api={`${site.apiUrl}/lead`}
-  data-substack={guide ? undefined : site.substackUrl}
+  data-substack={guide || vault ? undefined : site.substackUrl}
+  data-vault={vault ? '' : undefined}
   data-welcome={lang === 'es' ? '/es/welcome' : '/welcome'}
   data-msg={JSON.stringify(msg)}
   novalidate
@@ -218,6 +223,7 @@ const button = Astro.props.button ?? msg.button;
             source: form.dataset.lead,
             consent: true,
             turnstile: token,
+            vault: form.dataset.vault !== undefined || undefined,
           }),
         });
         status = r.status;

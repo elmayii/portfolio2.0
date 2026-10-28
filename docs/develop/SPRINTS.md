@@ -339,7 +339,7 @@ Acceptance:
 
 ### Batch 09 — Vault offer: `/welcome`, `/vault/join` and the welcome email
 
-Status: PENDING
+Status: BLOCKED — all ungated work done (2026-10-28); waits for the human's remote D1 migration, Worker redeploy and pasting the welcome email in Substack, then the live checks
 
 System Reference: SYS-01-B02 (contract: workspace `workspace/contracts/sb-01-01.md`, `vault`
 field and `people.vault_waitlist_at`). Runs after Batch 08.

@@ -7,6 +7,7 @@ export interface Lead {
   keyword: string | null; // null = sign-up without a guide (no email is sent)
   source: Source;
   turnstile: string | null;
+  vault: boolean; // true = Vault waitlist sign-up (no guide email; a confirmation instead)
 }
 
 export const DAILY_CAP = 3; // guide emails per email + keyword per UTC day
@@ -35,13 +36,14 @@ export function parseLead(body: unknown): Lead | 'invalid_email' | 'invalid_body
     typeof b.source !== 'string' ||
     !SOURCES.includes(b.source) ||
     b.consent !== true ||
+    (b.vault !== undefined && typeof b.vault !== 'boolean') ||
     (turnstile !== null && (typeof turnstile !== 'string' || turnstile.length > 2048))
   ) {
     return 'invalid_body';
   }
   const email = b.email.trim().toLowerCase();
   if (email.length > 254 || !EMAIL_RE.test(email)) return 'invalid_email';
-  return { email, keyword, source: b.source as Source, turnstile };
+  return { email, keyword, source: b.source as Source, turnstile, vault: b.vault === true };
 }
 
 /** `prior` = requests for the same email + keyword earlier today (UTC). */
@@ -75,6 +77,32 @@ export function guideEmail(keyword: string): { subject: string; text: string; ht
 <p style="font-size:12px;color:#666666">Responde a este correo para darte de baja o borrar tus datos.</p>
 </body></html>`;
   return { subject: `Tu guía: ${keyword}`, text, html };
+}
+
+/** Short Spanish confirmation for the Vault waitlist, sent the first time only (contract sb-01-01, Batch 09). */
+export function vaultEmail(): { subject: string; text: string; html: string } {
+  const text = [
+    'Hola,',
+    '',
+    'Ya estás en la lista de espera del Vault. Te escribiré a este correo el día que abra.',
+    '',
+    'Mientras tanto, los posts de SaaS-Killing World siguen llegando gratis:',
+    'https://srperera.substack.com',
+    '',
+    'Mario Perera',
+    '',
+    '--',
+    'Responde a este correo para darte de baja o borrar tus datos.',
+  ].join('\n');
+  const html = `<!doctype html><html lang="es"><body style="margin:0;padding:24px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#111111;line-height:1.5">
+<p>Hola,</p>
+<p>Ya estás en la lista de espera del Vault. Te escribiré a este correo el día que abra.</p>
+<p>Mientras tanto, los posts de SaaS-Killing World siguen llegando gratis:<br><a href="https://srperera.substack.com" style="color:#0057FF">srperera.substack.com</a></p>
+<p>Mario Perera</p>
+<hr style="border:none;border-top:1px solid #dddddd">
+<p style="font-size:12px;color:#666666">Responde a este correo para darte de baja o borrar tus datos.</p>
+</body></html>`;
+  return { subject: 'Estás en la lista del Vault', text, html };
 }
 
 // POST /contact — the «Let's talk» form. Emailed to hello@ only, nothing stored (DECISIONS 2026-10-28).

@@ -104,12 +104,8 @@ export const packs = [
 // Stripe payment links for /welcome; a plan without a link is not rendered.
 export const checkout = { monthly: '', yearly: '' };
 
-export const pricing = {
-  intro: 12,
-  monthly: 15,
-  yearly: 120,
-  yearlyIntro: 96,
-};
+// Vault, individuals only (DECISIONS 2026-10-28); company prices come later.
+export const pricing = { monthly: 10, yearly: 96, currency: '€' };
 
 // Current projects on the home (DECISIONS 2026-10-28); each line comes from the project's own site or README.
 export const projects = [
@@ -172,6 +168,77 @@ export const ui = {
     text: 'The skills and packs from my videos, connected to your AI. Tell it what your business does and it sets them up with you.',
     cta: 'Join the Vault',
     href: '/vault/join',
+  },
+  // The Vault offer on /welcome and /vault/join (Batch 09). No pack names: the pieces are described by kind.
+  offer: {
+    eyebrow: 'The Vault · for members',
+    title: 'The posts show you how. The Vault gives you the result.',
+    text: 'The newsletter stays free: every post explains how I build it. The Vault hands you what I built, ready and connected to your AI.',
+    soon: "Opening soon: joining today puts you on the waitlist, and I'll write to you the day it opens.",
+    benefits: [
+      'Take the finished piece, not the tutorial.',
+      'Your AI sets it up with you, for your business.',
+      'New pieces arrive as the posts come out.',
+    ],
+    insideEyebrow: "What's inside",
+    insideTitle: 'Everything behind the posts.',
+    inside: [
+      { title: 'Skills and packs', text: 'The skills and packs I build in the videos, ready to use.' },
+      { title: 'The connector', text: 'Connect the Vault to your AI (Claude or ChatGPT) and it can use every piece.' },
+      { title: 'The full guides', text: 'Behind each post, the complete guide: a PDF with every prompt.' },
+    ],
+    plansEyebrow: 'Membership',
+    plansTitle: 'One price. Everything inside.',
+    monthly: 'Monthly',
+    yearly: 'Yearly',
+    perMonth: '/month',
+    perYear: '/year',
+    yearlyNote: 'per month, billed yearly',
+    individuals: 'For individuals. Cancel anytime.',
+    cta: 'Join the Vault',
+    faqTitle: 'Questions',
+    faq: [
+      {
+        q: 'What do I get?',
+        a: 'The results behind the posts: the skills and packs from the videos, the connector to your AI and the full guide with PDF and prompts for each post.',
+      },
+      { q: 'Do the free posts keep coming?', a: 'Yes. The newsletter stays free and keeps explaining how I build everything.' },
+      { q: 'Can I cancel?', a: 'Anytime, monthly or yearly. You keep access until the end of the period you paid for.' },
+    ],
+    noThanks: "No thanks, I'll stay free",
+  },
+  join: {
+    title: 'The Vault · Mario Perera',
+    description: 'Get the services I build in my posts, ready and connected to your AI. 10 €/month or 96 €/year.',
+    eyebrow: 'The Vault',
+    h1: 'Get the services I build in my posts. Ready, and connected to your AI.',
+    lede: 'Each post shows how I replace a paid app with AI. In the Vault you get the finished piece, and your AI sets it up with you.',
+    cta: 'Join the waitlist',
+    howEyebrow: 'How it works',
+    howTitle: 'Three steps.',
+    steps: [
+      { title: 'Connect', text: 'Connect the Vault to your AI: Claude or ChatGPT.' },
+      { title: 'Pick a piece', text: 'Choose a skill, a pack or a guide from the posts.' },
+      { title: 'Your AI sets it up', text: 'Tell it what your business does. It installs the piece with you.' },
+    ],
+    joinTitle: 'Join the Vault.',
+    joinText: "The Vault isn't open yet. Leave your email and I'll write to you the day it opens.",
+    faqOpen: { q: 'When does it open?', a: "Soon. Join the waitlist and I'll email you the day it opens." },
+    form: {
+      label: 'Your email',
+      placeholder: 'Enter your email',
+      button: 'Join the list',
+      consent: 'I agree to get emails from Mario Perera about the Vault. Unsubscribe anytime.',
+      email: 'Enter a valid email address.',
+      noConsent: 'Tick the box so I can email you.',
+      wait: 'One moment: the human check is still loading. Try again.',
+      invalid: "That email doesn't look right. Check it and try again.",
+      forbidden: 'The human check failed. Try again.',
+      limited: 'Too many tries. Wait a minute and try again.',
+      failed: 'Something went wrong. Try again in a minute.',
+      sent: "You're on the list. I've sent you a confirmation email.",
+      already: "You're already on the list. I'll write when the Vault opens.",
+    },
   },
   latest: {
     eyebrow: 'From the newsletter',
@@ -245,7 +312,6 @@ export const ui = {
     lede: 'One last step: confirm your subscription in the Substack tab that just opened.',
     noTab: 'No new tab?',
     subscribe: 'Subscribe on Substack',
-    back: 'Back to the home page',
   },
   form: {
     label: 'Your email',

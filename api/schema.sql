@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS people (
   source     TEXT NOT NULL CHECK (source IN ('instagram', 'tiktok', 'web')), -- first origin
   consent_at TEXT NOT NULL,                   -- ISO 8601 UTC
   substack   TEXT,                            -- null until synced with the Substack CSV
+  vault_waitlist_at TEXT,                     -- null unless on the Vault waitlist (first sign-up date; Batch 09)
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );

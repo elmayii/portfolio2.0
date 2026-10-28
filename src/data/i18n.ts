@@ -12,6 +12,7 @@ export const copy = (lang: Lang) => (lang === 'es' ? es : en);
 const twins = [
   { en: '/', es: '/es/' },
   { en: '/welcome/', es: '/es/welcome/' },
+  { en: '/vault/join/', es: '/es/vault/join/' },
 ];
 
 const trim = (path: string) => path.replace(/(.)\/$/, '$1');

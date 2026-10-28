@@ -17,13 +17,14 @@ npm run preview    # serve dist/ locally
 | Route | What it is |
 | --- | --- |
 | `/` | Home: hero, Vault card, «The latest cut» (from `GET /posts`), current projects, about, «Let's talk» (form → `POST /contact`, emailed to `hello@srperera.com`) |
-| `/welcome` | Shown after the email form: confirmation |
-| `/es/`, `/es/welcome` | Spanish twins of `/` and `/welcome` (same pages, copy from `src/data/site.es.ts`). A Spanish browser is sent to `/es/` on its first visit; the header `ES`/`EN` switch stores the choice, which wins |
+| `/welcome` | Shown after the email form: confirmation, then the Vault offer (prices, what's inside, FAQ) with plan buttons to `/vault/join` (noindex) |
+| `/vault/join` | The Vault (noindex until it exists): how it works, what's inside, prices and the waitlist form (`POST /lead` with `vault: true`). `?from=welcome`, the link in the Substack welcome email, opens on the prices and the form |
+| `/es/`, `/es/welcome`, `/es/vault/join` | Spanish twins of `/`, `/welcome` and `/vault/join` (same pages, copy from `src/data/site.es.ts`). A Spanish browser is sent to `/es/` on its first visit; the header `ES`/`EN` switch stores the choice, which wins |
 | `/guia/<palabra>` | Spanish keyword guide form (noindex): one static page, served for every keyword by a rewrite in `public/_redirects` |
 | `/r/<palabra>` | Redirect to the guide's Substack post: one line per guide in `public/_redirects` (`/r/playbook` → `/`, 301) |
 | any other path | `404.html` with HTTP 404 (Pages): "Este post no existe" under `/r/`, "Página no encontrada" under `/es/`, "Page not found" elsewhere |
 
-The Vault section and the member offer are hidden until the vault exists (components kept in `src/components/site/`).
+The Vault is not open yet: joining puts you on the waitlist (`people.vault_waitlist_at` in D1). Prices: 10 €/month, 96 €/year (`pricing` in `src/data/site.ts`).
 
 Copy, links and prices live in `src/data/site.ts`; the Spanish copy in `src/data/site.es.ts` (same shape). Components are in `src/components/site/`.
 
@@ -42,7 +43,9 @@ Copy, links and prices live in `src/data/site.ts`; the Spanish copy in `src/data
 - [x] Real links for TikTok, X and Substack in `src/data/site.ts`
 - [x] Email form posts to `https://api.srperera.com/lead` (Turnstile + consent); Latest reads the Worker's `GET /posts`
 - [ ] «Let's talk» form live: needs the Worker redeploy with `POST /contact` (Sprint 02 / Batch 08)
-- [ ] Stripe checkout links on `/welcome` and the vault card (vault hidden for now)
+- [ ] Vault waitlist live: needs the D1 migration `api/migrations/0001_vault_waitlist.sql` on the remote database and the Worker redeploy (Sprint 02 / Batch 09)
+- [ ] Substack welcome email pasted in Substack's settings (`docs/develop/reports/sprint-02-batch-09-welcome-email.txt`)
+- [ ] Stripe checkout links on `/welcome` and `/vault/join` (the Vault is a waitlist for now)
 - [ ] PostHog with UTM capture and the event list from the plan
 - [x] Spanish version by browser language (`/es/`; Mario reviews the Spanish copy on the preview before publishing)
 

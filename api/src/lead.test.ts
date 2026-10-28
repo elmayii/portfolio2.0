@@ -10,6 +10,7 @@ import {
   parseLead,
   toPosts,
   underDailyCap,
+  vaultEmail,
 } from './lead.ts';
 
 const base = { email: 'Ana@Example.com ', source: 'instagram', consent: true };
@@ -20,13 +21,30 @@ test('valid body is normalised', () => {
     keyword: 'playbook',
     source: 'instagram',
     turnstile: null,
+    vault: false,
   });
   assert.deepEqual(parseLead({ ...base, source: 'web', turnstile: 'tok' }), {
     email: 'ana@example.com',
     keyword: null,
     source: 'web',
     turnstile: 'tok',
+    vault: false,
   });
+});
+
+test('vault waitlist flag', () => {
+  const lead = parseLead({ ...base, source: 'web', vault: true, turnstile: 'tok' });
+  assert.ok(typeof lead === 'object' && lead.vault === true && lead.keyword === null);
+  const free = parseLead({ ...base, vault: false });
+  assert.ok(typeof free === 'object' && free.vault === false);
+  for (const vault of ['true', 1, null]) assert.equal(parseLead({ ...base, vault }), 'invalid_body', String(vault));
+  const mail = vaultEmail();
+  assert.match(mail.subject, /Vault/);
+  for (const part of [mail.text, mail.html]) {
+    assert.match(part, /lista de espera del Vault/);
+    assert.match(part, /darte de baja/);
+    assert.doesNotMatch(part, /srperera\.com\/r\//); // no guide link
+  }
 });
 
 test('bad email -> invalid_email', () => {

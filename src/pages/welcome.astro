@@ -2,10 +2,15 @@
 import Layout from '../layouts/Layout.astro';
 import SiteHeader from '../components/site/SiteHeader.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
+import VaultPlans from '../components/site/VaultPlans.astro';
+import VaultInside from '../components/site/VaultInside.astro';
+import VaultFaq from '../components/site/VaultFaq.astro';
 import { copy, langOf } from '../data/i18n';
-// Also rendered as /es/welcome (src/pages/es/welcome.astro). The member offer (perks, plans, FAQ) is hidden until the vault exists (DECISIONS 2026-10-27).
+// Also rendered as /es/welcome (src/pages/es/welcome.astro). Structure like angussewell.com/welcome (Batch 09):
+// you're in → the Vault offer → what's inside → prices again → FAQ → "No thanks". Plan buttons go to /vault/join.
 const { site, ui } = copy(langOf(Astro.currentLocale));
 const t = ui.welcome;
+const o = ui.offer;
 ---
 
 <Layout title={t.title} noindex>
@@ -15,13 +20,35 @@ const t = ui.welcome;
       <p class="eyebrow">{t.eyebrow}</p>
       <h1>{t.h1}</h1>
       <p class="lede">
-        {t.lede}
-        {t.noTab} <a href={`${site.substackUrl}/subscribe`}>{t.subscribe}</a>.
+        {t.lede}{' '}{t.noTab} <a href={`${site.substackUrl}/subscribe`}>{t.subscribe}</a>.
       </p>
     </section>
 
+    <section class="wrap offer">
+      <div class="card">
+        <div class="copy">
+          <p class="eyebrow">{o.eyebrow}</p>
+          <h2 class="display-title">{o.title}</h2>
+          <p class="text">{o.text}</p>
+          <ul class="benefits">
+            {o.benefits.map((b) => <li>{b}</li>)}
+          </ul>
+          <p class="soon">{o.soon}</p>
+        </div>
+        <VaultPlans href={ui.vault.href} />
+      </div>
+    </section>
+
+    <VaultInside />
+
+    <section class="wrap again">
+      <VaultPlans href={ui.vault.href} heading />
+    </section>
+
+    <VaultFaq items={o.faq} />
+
     <div class="wrap stay">
-      <a href={Astro.currentLocale === 'es' ? '/es/' : '/'}>{t.back}</a>
+      <a href={Astro.currentLocale === 'es' ? '/es/' : '/'}>{o.noThanks}</a>
     </div>
   </main>
   <SiteFooter />
@@ -50,6 +77,60 @@ const t = ui.welcome;
     max-width: 46ch;
     font-size: 21px;
     color: var(--body);
+  }
+
+  .card {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: clamp(32px, 5vw, 64px);
+    padding: clamp(24px, 4vw, 56px);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: var(--paper);
+    box-shadow: 0 24px 48px -32px rgba(18, 18, 18, 0.35);
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .copy .eyebrow {
+    color: var(--blue);
+  }
+
+  .text {
+    margin: 0;
+    font-size: 18px;
+    color: var(--body);
+  }
+
+  .benefits {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .benefits li {
+    padding-left: 28px;
+    background: no-repeat 0 0.3em / 16px
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='%230057FF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .soon {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .again {
+    padding-top: 24px;
   }
 
   .stay {

@@ -21,11 +21,11 @@ export default defineConfig({
     routing: { prefixDefaultLocale: false },
   },
 
-  // /welcome and /guia are noindex, so they stay out of the sitemap; i18n adds the hreflang alternates.
+  // /welcome, /guia and /vault/join are noindex, so they stay out of the sitemap; i18n adds the hreflang alternates.
   integrations: [
     react(),
     sitemap({
-      filter: (page) => !page.includes('/welcome') && !page.includes('/guia'),
+      filter: (page) => !page.includes('/welcome') && !page.includes('/guia') && !page.includes('/vault/'),
       i18n: { defaultLocale: 'en', locales: { en: 'en', es: 'es' } },
     }),
   ]

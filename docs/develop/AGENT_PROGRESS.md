@@ -3,6 +3,78 @@
 > Handoff log. One entry per meaningful step, **newest first** (the ordering is declared in the
 > protocol; never mix orderings). Do not exaggerate progress.
 
+## 2026-10-28 — Sprint 02 / Batch 09 — Vault offer: `/welcome`, `/vault/join` and the welcome email (SYS-01-B02)
+
+Status: BLOCKED — human gates: remote D1 migration, Worker redeploy, pasting the welcome email in Substack (branch
+`cdev/sprint-02-batch-09`, cut from `cdev/sprint-02-batch-08` @ `a5e30c5`; not pushed)
+
+Completed:
+- Worker (`api/`, contract `sb-01-01`): `POST /lead` accepts optional `vault` (boolean). With `true`, the same batch
+  that upserts the person runs `UPDATE people SET vault_waitlist_at = now WHERE … AND vault_waitlist_at IS NULL`; only
+  when that changed a row is the Spanish confirmation (`vaultEmail()` in `lead.ts`, subject "Estás en la lista del
+  Vault", text + HTML, reply to unsubscribe) sent; never a guide email. `sent` = confirmation sent. Same auth,
+  validation and answers as `/lead`. `schema.sql` has the column; migration `api/migrations/0001_vault_waitlist.sql`.
+- `pricing` = `{ monthly: 10, yearly: 96, currency: '€' }` (old `$` intro values gone; unused `Vault.astro` updated).
+- `/welcome` + `/es/welcome`: "You're in" (Batch 05 copy) → offer card (what it is, 3 benefits, "opening soon" note,
+  both prices with "Join the Vault →" to `/vault/join`) → what's inside by kind (skills and packs · the connector ·
+  the full guides) → prices again → FAQ (what you get · free posts keep coming · cancel) → "No thanks, I'll stay
+  free" to `/` (`/es/`). Fixed the missing space in the lede ("opened.No new tab?").
+- `/vault/join` + `/es/vault/join` (noindex, out of the sitemap, hreflang twins): hero → how it works (3 steps) →
+  what's inside → `#join` (title, "not open yet" text, waitlist form, both prices) → FAQ ("When does it open?" + the
+  three above). `?from=welcome` scrolls to `#join` once the fonts are ready. Waitlist form = `SubscribeForm` with
+  `vault` (email + consent + Turnstile → `POST /lead` `{source: web, vault: true}`, confirmation in place).
+- Shared pieces: `VaultPlans.astro`, `VaultInside.astro`, `VaultFaq.astro`. Copy in `ui.offer` / `ui.join`
+  (`site.ts` + `site.es.ts`). README routes and launch checklist updated.
+- Substack welcome email (Spanish): `docs/develop/reports/sprint-02-batch-09-welcome-email.txt`, link
+  `https://srperera.com/vault/join?from=welcome`.
+
+Copy worded by the agent (Mario reviews; all in `ui.offer` / `ui.join` of `src/data/site.ts` and `site.es.ts`):
+- Offer: "The posts show you how. The Vault gives you the result." / "Los posts te enseñan cómo. El Vault te da el
+  resultado."; benefits "Take the finished piece, not the tutorial." · "Your AI sets it up with you, for your
+  business." · "New pieces arrive as the posts come out." (ES mirrors); "Opening soon…" note; plans "One price.
+  Everything inside." / "Un precio. Todo dentro.", "For individuals. Cancel anytime."
+- Inside: "Skills and packs" · "The connector" (Claude or ChatGPT, as the old Vault copy) · "The full guides" (PDF
+  with every prompt).
+- FAQ answers, including "Cancel anytime… You keep access until the end of the period you paid for." (a promise for
+  when Stripe exists — confirm it).
+- Join: hero "Get the services I build in my posts. Ready, and connected to your AI." / "Los servicios que construyo
+  en mis posts. Listos y conectados a tu IA."; steps Connect · Pick a piece · Your AI sets it up; button "Join the
+  list" / "Únete a la lista"; success "You're on the list. I've sent you a confirmation email." / repeat "You're
+  already on the list…".
+- Confirmation email (ES) in `api/src/lead.ts` `vaultEmail()`; welcome email in the reports file above.
+
+Verification:
+- `node --test "api/**/*.test.ts"`: pass (11/11; new: vault flag parsing, confirmation content without a guide link).
+- `npx tsc -p api`: pass. `npm run check`: pass (0 errors, 0 warnings, 13 legacy hints). `npm run build`: pass
+  (8 pages, sitemap only `/` and `/es/`). `npx wrangler@4 deploy --dry-run`: pass (EMAIL, DB, WEB_LIMIT, var).
+- Local D1: pre-Batch-09 schema (from git) then the migration with `--local` → `people` gains `vault_waitlist_at`: pass.
+- Local Worker (`wrangler dev --local` on :8791, temporary gitignored `api/.dev.vars` with the public always-pass
+  Turnstile secret, removed afterwards): `vault: true` → 200 `{sent:true}`, date set, one simulated "Estás en la lista
+  del Vault" email; second request → 200 `{sent:false}`, same date, no email; `vault` + `keyword` → confirmation only,
+  no guide; `vault: "yes"` → 400 `invalid_body`; no Turnstile → 403; plain guide request unchanged ("Tu guía:
+  playbook", date null): pass.
+- Playwright on `astro preview` (:4331, build with the Turnstile test key, API routed to the local Worker), 1280×800
+  and 375×812, `/welcome`, `/es/welcome`, `/vault/join`, `/es/vault/join`: order as planned; 10 € and 96 € on every
+  price block; no pack names (PLAYBOOK/RADAR absent); plan buttons → `/vault/join` (`/es/vault/join`); "No thanks" →
+  `/`; `?from=welcome` lands with `#join` at 16px from the top (all four); waitlist errors (bad email, no consent)
+  in place; valid submit → `POST /lead {…, vault: true}` 200 and the success text, rows in local D1; a repeat shows
+  "already on the list"; no horizontal scroll; console: no errors or warnings: pass. First run found the `#join`
+  scroll landing short at 1280 (font reflow) and the EN button wrapping at 375; both fixed and re-checked.
+- Evidence: `logs/evidence/02-09/{welcome,es-welcome,vault-join,es-vault-join}-{1280,375}.png`,
+  `join{,-es}-{1280,375}-{from-welcome,error,sent}.png`.
+
+Not run (live, after the human's steps): live waitlist submit (Batch 06 time, real Turnstile) setting
+`vault_waitlist_at` in the real D1 and the confirmation reaching the inbox; the welcome email arriving from Substack.
+
+Blockers (minimum human decision), in this order:
+1. Migration on the real D1 (from `api/`): `npx wrangler@4 d1 execute srperera --remote --file migrations/0001_vault_waitlist.sql`
+2. Redeploy the Worker (also carries Batch 08): `npx wrangler@4 deploy --config "C:/CodeWork/Nuevo Portfolio/landing/portfolio/api/wrangler.jsonc"`
+3. Paste the welcome email from `docs/develop/reports/sprint-02-batch-09-welcome-email.txt` in Substack (Settings →
+   Emails → welcome email for free subscribers).
+
+Next:
+- After 1–3: the live checks above; then Batch 10.
+
 ## 2026-10-28 — Sprint 02 / Batch 08 — «Let's talk» form and `POST /contact` (SYS-01-B02)
 
 Status: BLOCKED — human gate: Worker redeploy (branch `cdev/sprint-02-batch-08`, cut from `cdev/sprint-02-batch-07` @ `acfb789`; not pushed)
