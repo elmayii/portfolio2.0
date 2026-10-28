@@ -320,6 +320,11 @@ Tasks:
   Turnstile, "Send it". Success and error states in place. Both languages.
 - Redeploy of the Worker: prepared, executed by the human (the permission system blocks the
   agent's `wrangler deploy`).
+- `GET /posts` returns `200 []` live while Substack's archive lists the post (seen after the
+  Batch 05 deploy and again in Batch 07): find the root cause with evidence (`wrangler tail` on the
+  live Worker while the cache is cold, or logging what Substack answers) and fix it; in any case an
+  empty list is never cached (DECISIONS 2026-10-28, added by the orchestrator: same Worker, same
+  redeploy).
 
 Acceptance:
 - `node --test "api/**/*.test.ts"`, `npx tsc -p api`, `npm run check`, `npm run build`,
@@ -328,7 +333,8 @@ Acceptance:
   bad email → 400; no Turnstile → 403; sixth request in a minute → 429; `GET` → 405.
 - Playwright at 1280/375, `/` and `/es/`: the section is last before the footer; select with the
   three topics; error states; a submit with the test key reaches the API.
-- After the human's redeploy: live `POST /contact` without Turnstile → 403 and preflight OK; one
+- After the human's redeploy: live `GET /posts` returns the example post on repeated cold
+  calls; live `POST /contact` without Turnstile → 403 and preflight OK; one
   real message from the live form (Batch 06 time, real Turnstile) reaches the human's Gmail.
 
 ### Batch 09 — Vault offer: `/welcome`, `/vault/join` and the welcome email
