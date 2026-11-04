@@ -3,6 +3,22 @@
 > Handoff log. One entry per meaningful step, **newest first** (the ordering is declared in the
 > protocol; never mix orderings). Do not exaggerate progress.
 
+## 2026-11-04 — Sprint 02 / Batch 06 — Published on srperera.com
+
+Status: DONE (Mario: "Hazle push ya")
+
+Completed:
+- `feat/saas-killing-world-alt2` and `main` fast-forwarded to `7a4445c` (batch 12) and pushed; Pages deployed in ~2 min.
+
+Verification (live, https://srperera.com):
+- Generator `Astro v7.4.0`; es-ES: `/` "Bienvenido al", `/welcome/`, `/privacy/` 200, `/vault/join/` 404,
+  `/guia/prueba` 200, `/r/playbook` 301; en-US `/` English: pass.
+- Playwright 375px: both Turnstile widgets issue a token (730 chars), no overflow, no "vault"; Latest shows the
+  2 Substack posts: pass. Console: only Turnstile iframe noise.
+- `/posts` answered a stale `[]` (`max-age=900`, edge copy) for the plain URL at first; a fresh query returned the
+  posts and the edge copy refreshed minutes later. The zone caches the API at the edge (`max-age=14400`).
+- Not run: a real form submit (Mario, real Turnstile) → 200 and a `people` row in D1.
+
 ## 2026-11-04 — Sprint 02 / Batch 12 — No Vault and a privacy policy
 
 Status: DONE (branch `cdev/sprint-02-batch-12`, cut from `cdev/sprint-02-batch-11` @ `8b8afe4`)
