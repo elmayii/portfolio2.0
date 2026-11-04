@@ -20,7 +20,7 @@ export const site = {
   apiUrl: 'https://api.srperera.com',
   // Turnstile widget for srperera.com (public). PUBLIC_TURNSTILE_SITE_KEY overrides it, e.g. with Cloudflare's
   // always-pass test key 1x00000000000000000000AA for a local preview (the real key only works on srperera.com).
-  turnstileSiteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAFnzmCI-VUL3f-rLCNA9yyBx5rk',
+  turnstileSiteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAFnzmA4SBYec9Uqi',
 };
 
 // From the community panel (workspace contract sb-01-02); GitHub is not in the panel.

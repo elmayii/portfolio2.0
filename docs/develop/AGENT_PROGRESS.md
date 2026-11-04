@@ -541,7 +541,7 @@ Branch `cdev/sprint-02-batch-05`, cut from `cdev/sprint-02-batch-01` (`0dcbab7`,
 
 Completed:
 - Subscribe form (`SubscribeForm.astro`): consent checkbox + Turnstile widget (real site key
-  `0x4AAAAAAFnzmCI-VUL3f-rLCNA9yyBx5rk` in `site.ts`, `PUBLIC_TURNSTILE_SITE_KEY` override);
+  `0x4AAAAAAFnzmA4SBYec9Uqi` in `site.ts`, `PUBLIC_TURNSTILE_SITE_KEY` override);
   `POST https://api.srperera.com/lead` `{email, source:'web', consent:true, turnstile}`; on `200` the
   Substack subscribe tab (pre-opened in the click) + `/welcome?source=`; messages for client checks and
   400 / 403 / 429 / network; widget reset after a failure (single-use tokens).
