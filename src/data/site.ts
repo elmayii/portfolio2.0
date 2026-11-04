@@ -12,7 +12,7 @@ export const site = {
   url: 'https://srperera.com',
   title: 'Mario Perera — Welcome to the SaaS-Killing World',
   description:
-    'I rebuild the apps you pay for with AI and show you how. Free guides, and help for teams.',
+    'I teach you to work with AI and to build systems, services and products with it. Free guides, and help for teams.',
   readers: '', // reader count not given yet: the hero line is hidden while empty
   // Sign-ups also open Substack; PUBLIC_SUBSTACK_URL overrides it.
   substackUrl: import.meta.env.PUBLIC_SUBSTACK_URL || 'https://srperera.substack.com',
@@ -192,7 +192,7 @@ export const ui = {
   hero: {
     kicker: 'Free newsletter · weekly builds',
     welcome: 'Welcome to the',
-    lede: "I rebuild the apps you pay for every month with AI and show you exactly how. What worked, what didn't. Free.",
+    lede: 'I teach you to work with AI and to build systems, services and products with it from the start.',
     readers: 'readers · free, no spam',
     photoAlt: 'Mario Perera presenting in front of a screen',
   },
@@ -218,7 +218,7 @@ export const ui = {
   work: { eyebrow: 'For companies', title: 'Two ways to work with me' },
   about: {
     title: "I don't have superpowers. I grew up with AI.",
-    text: "I'm a software engineer, trained at CUJAE in Havana. You know your job and your business better than I do; I know how to build with AI. I build in public: CDEV, Compiss and Baskion Innovation with my team.",
+    text: "I'm a software engineer, and I've been learning with AI since the start of my career. You know your job and your business better than I do; I know how to build with AI. I build in public: CDEV, Compiss and Baskion Innovation with my team.",
     markAlt: "The word SaaS struck through, Mario Perera's mark",
   },
   // /privacy (2026-11-04). What it says traces to api/ (D1 `people`/`requests`, Cloudflare Email) and functions/ (`lang` cookie).
@@ -270,7 +270,7 @@ export const ui = {
     label: 'Your email',
     placeholder: 'Enter your email',
     button: 'Subscribe',
-    consent: 'I agree to get emails from Mario Perera. Unsubscribe anytime.',
+    consent: 'I agree to get emails from the organization. Unsubscribe anytime.',
     privacy: 'Privacy policy',
     email: 'Enter a valid email address.',
     noConsent: 'Tick the box so I can email you.',

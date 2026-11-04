@@ -8,7 +8,7 @@ export const site: typeof en.site = {
   ...en.site,
   title: 'Mario Perera — Bienvenido al SaaS-Killing World',
   description:
-    'Reconstruyo con IA las apps que pagas y te enseño cómo. Guías gratis y ayuda para equipos.',
+    'Te enseño a trabajar con la IA y a construir con ella sistemas, servicios y productos. Guías gratis y ayuda para equipos.',
 };
 
 export const steps: typeof en.steps = [
@@ -152,7 +152,7 @@ export const ui: typeof en.ui = {
   hero: {
     kicker: 'Newsletter gratis · proyectos cada semana',
     welcome: 'Bienvenido al',
-    lede: 'Reconstruyo con IA las apps que pagas cada mes y te enseño exactamente cómo. Lo que funcionó y lo que no. Gratis.',
+    lede: 'Te enseño a trabajar con la IA y a construir con ella sistemas, servicios y productos desde el inicio.',
     readers: 'lectores · gratis, sin spam',
     photoAlt: 'Mario Perera presentando delante de una pantalla',
   },
@@ -178,7 +178,7 @@ export const ui: typeof en.ui = {
   work: { eyebrow: 'Para empresas', title: 'Dos formas de trabajar conmigo' },
   about: {
     title: 'No tengo superpoderes. Crecí con la IA.',
-    text: 'Soy ingeniero de software, formado en la CUJAE de La Habana. Tú conoces tu trabajo y tu negocio mejor que yo; yo sé construir con IA. Construyo en público: CDEV, Compiss y Baskion Innovation con mi equipo.',
+    text: 'Soy ingeniero de software y llevo aprendiendo con la IA desde el inicio de mi carrera. Tú conoces tu trabajo y tu negocio mejor que yo; yo sé construir con IA. Construyo en público: CDEV, Compiss y Baskion Innovation con mi equipo.',
     markAlt: 'La palabra SaaS tachada, la marca de Mario Perera',
   },
   privacy: {
@@ -229,7 +229,7 @@ export const ui: typeof en.ui = {
     label: 'Tu email',
     placeholder: 'Tu email',
     button: 'Suscríbete',
-    consent: 'Acepto recibir correos de Mario Perera. Puedes darte de baja cuando quieras.',
+    consent: 'Acepto recibir correos de la organización. Puedes darte de baja cuando quieras.',
     privacy: 'Política de privacidad',
     email: 'Escribe un email válido.',
     noConsent: 'Marca la casilla para que pueda escribirte.',
