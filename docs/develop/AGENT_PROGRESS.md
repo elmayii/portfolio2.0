@@ -26,8 +26,21 @@ Verification:
   Worker is deployed.
 - Evidence: workspace `logs/evidence/02-12/privacy-es-375.png`.
 
+Turnstile key fix (Mario saw "Invalid site key" on the preview):
+- The value shipped as `turnstileSiteKey` since Batch 04 was the widget's **secret** (35 chars; API
+  comparison, value never printed) → error 400020 on every host, srperera.com included (probe: page routed at
+  `https://srperera.com/tt-probe` in Playwright). Now the public key `0x4AAAAAAFnzmA4SBYec9Uqi` (`e8ec484`);
+  the same probe gets a real token, no error.
+- Secret exposed in the public GitHub repo → rotated by API (old one valid 2 h more), set as the Worker's
+  `TURNSTILE_SECRET` (`wrangler secret put`) and in `comunity_panel/.env.local`; siteverify with the new
+  secret answers `invalid-input-response` (secret accepted). Done with Mario's OK.
+- On `*.pages.dev` previews the widget still warns (hostname not in the widget; Mario: leave it).
+
+Copy from Mario (`230241b`): hero lede + meta description "teach you to work with AI and build systems,
+services and products with it"; consent "emails from the organization"; about without CUJAE.
+
 Next:
-- Batch 06: push for a Pages preview → Mario reviews (privacy text) → `main` → srperera.com.
+- Batch 06: Mario reviews the preview → fast-forward `feat/saas-killing-world-alt2` and `main` → push → live check.
 
 ## 2026-10-28 — Sprint 02 / Batch 11 — Language from the browser, one URL per page (SYS-01-B02)
 
