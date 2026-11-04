@@ -2,7 +2,7 @@
 // (DECISIONS 2026-10-27). Links, images and prices come from site.ts; series names stay as they are.
 import * as en from './site';
 
-export { socials, packs, checkout, pricing } from './site';
+export { socials } from './site';
 
 export const site: typeof en.site = {
   ...en.site,
@@ -110,90 +110,12 @@ export const ui: typeof en.ui = {
     nav: 'Principal',
     read: 'Leer',
     builds: 'Proyectos',
-    vault: 'Vault',
     work: 'Trabaja conmigo',
     subscribe: 'Suscríbete',
     switch: 'EN',
     switchName: 'English',
   },
-  footer: { nav: 'Redes sociales' },
-  vault: {
-    eyebrow: 'El Vault · para miembros',
-    title: 'Mis sistemas de IA, montados por tu IA.',
-    text: 'Las skills y los packs de mis vídeos, conectados a tu IA. Cuéntale a qué se dedica tu negocio y los monta contigo.',
-    cta: 'Únete al Vault',
-    href: '/vault/join',
-  },
-  offer: {
-    eyebrow: 'El Vault · para miembros',
-    title: 'Los posts te enseñan cómo. El Vault te da el resultado.',
-    text: 'La newsletter sigue siendo gratis: cada post explica cómo lo construyo. El Vault te da lo que construí, listo y conectado a tu IA.',
-    soon: 'Abre pronto: si te unes hoy entras en la lista de espera y te escribo el día que abra.',
-    benefits: [
-      'Llévate la pieza terminada, no el tutorial.',
-      'Tu IA la monta contigo, para tu negocio.',
-      'Las piezas nuevas llegan a la vez que los posts.',
-    ],
-    insideEyebrow: 'Qué hay dentro',
-    insideTitle: 'Todo lo que hay detrás de los posts.',
-    inside: [
-      { title: 'Skills y packs', text: 'Las skills y los packs que construyo en los vídeos, listos para usar.' },
-      { title: 'El conector', text: 'Conecta el Vault a tu IA (Claude o ChatGPT) y podrá usar cada pieza.' },
-      { title: 'Las guías completas', text: 'Detrás de cada post, la guía completa: un PDF con todos los prompts.' },
-    ],
-    plansEyebrow: 'Membresía',
-    plansTitle: 'Un precio. Todo dentro.',
-    monthly: 'Mensual',
-    yearly: 'Anual',
-    perMonth: '/mes',
-    perYear: '/año',
-    yearlyNote: 'al mes, pago anual',
-    individuals: 'Para particulares. Cancela cuando quieras.',
-    cta: 'Únete al Vault',
-    faqTitle: 'Preguntas',
-    faq: [
-      {
-        q: '¿Qué recibo?',
-        a: 'Los resultados detrás de los posts: las skills y los packs de los vídeos, el conector a tu IA y la guía completa con PDF y prompts de cada post.',
-      },
-      { q: '¿Siguen llegando los posts gratis?', a: 'Sí. La newsletter sigue siendo gratis y sigue explicando cómo construyo todo.' },
-      { q: '¿Puedo cancelar?', a: 'Cuando quieras, mensual o anual. Mantienes el acceso hasta el final del periodo que pagaste.' },
-    ],
-    noThanks: 'No, gracias, me quedo con lo gratis',
-  },
-  join: {
-    title: 'El Vault · Mario Perera',
-    description: 'Los servicios que construyo en mis posts, listos y conectados a tu IA. 10 €/mes o 96 €/año.',
-    eyebrow: 'El Vault',
-    h1: 'Los servicios que construyo en mis posts. Listos y conectados a tu IA.',
-    lede: 'Cada post enseña cómo sustituyo una app de pago con IA. En el Vault tienes la pieza terminada, y tu IA la monta contigo.',
-    cta: 'Únete a la lista de espera',
-    howEyebrow: 'Cómo funciona',
-    howTitle: 'Tres pasos.',
-    steps: [
-      { title: 'Conecta', text: 'Conecta el Vault a tu IA: Claude o ChatGPT.' },
-      { title: 'Elige una pieza', text: 'Escoge una skill, un pack o una guía de los posts.' },
-      { title: 'Tu IA la monta', text: 'Cuéntale a qué se dedica tu negocio. Instala la pieza contigo.' },
-    ],
-    joinTitle: 'Únete al Vault.',
-    joinText: 'El Vault aún no está abierto. Déjame tu email y te escribo el día que abra.',
-    faqOpen: { q: '¿Cuándo abre?', a: 'Pronto. Únete a la lista de espera y te escribo el día que abra.' },
-    form: {
-      label: 'Tu email',
-      placeholder: 'Tu email',
-      button: 'Únete a la lista',
-      consent: 'Acepto recibir correos de Mario Perera sobre el Vault. Puedes darte de baja cuando quieras.',
-      email: 'Escribe un email válido.',
-      noConsent: 'Marca la casilla para que pueda escribirte.',
-      wait: 'Un momento: la verificación aún está cargando. Inténtalo de nuevo.',
-      invalid: 'Ese email no parece correcto. Revísalo e inténtalo de nuevo.',
-      forbidden: 'No se pudo verificar que eres humano. Inténtalo de nuevo.',
-      limited: 'Demasiados intentos. Espera un minuto y vuelve a probar.',
-      failed: 'Algo ha fallado. Inténtalo de nuevo en un minuto.',
-      sent: 'Ya estás en la lista. Te he enviado un correo de confirmación.',
-      already: 'Ya estabas en la lista. Te escribiré cuando abra el Vault.',
-    },
-  },
+  footer: { nav: 'Redes sociales', privacy: 'Privacidad' },
   latest: {
     eyebrow: 'De la newsletter',
     title: 'Lo último.',
@@ -259,6 +181,42 @@ export const ui: typeof en.ui = {
     text: 'Soy ingeniero de software, formado en la CUJAE de La Habana. Tú conoces tu trabajo y tu negocio mejor que yo; yo sé construir con IA. Construyo en público: CDEV, Compiss y Baskion Innovation con mi equipo.',
     markAlt: 'La palabra SaaS tachada, la marca de Mario Perera',
   },
+  privacy: {
+    title: 'Privacidad · Mario Perera',
+    description: 'Qué recoge srperera.com, para qué, quién lo trata y cómo borrarlo.',
+    h1: 'Política de privacidad',
+    updated: 'Última actualización: 4 de noviembre de 2026',
+    sections: [
+      {
+        h: 'Quién es el responsable',
+        p: ['Mario Manuel Perera Valdés (Mario Perera). Escríbeme a hello@srperera.com para cualquier cosa sobre tus datos.'],
+      },
+      {
+        h: 'Qué recojo y para qué',
+        p: [
+          'Formularios de suscripción y de guías: tu email, desde dónde llegaste (web, Instagram o TikTok), la guía que pediste y cuándo diste tu consentimiento. Los uso para enviarte lo que pediste y mis correos. Base legal: tu consentimiento.',
+          'Formulario «Hablemos»: tu nombre, email, tema y mensaje. Los uso solo para responderte. Base legal: tu solicitud.',
+          'Cloudflare Turnstile comprueba que el formulario lo envía una persona y no un bot. La única cookie que pone esta web es «lang», que recuerda tu idioma. Sin publicidad y sin seguimiento.',
+        ],
+      },
+      {
+        h: 'Quién los trata',
+        p: [
+          'Cloudflare aloja la web, guarda los datos y envía los correos. Si te suscribes a la newsletter, Substack gestiona esa suscripción con su propia política de privacidad. Ambos pueden tratar datos fuera de la UE con las cláusulas contractuales tipo de la Comisión Europea. Nunca vendo tus datos.',
+        ],
+      },
+      {
+        h: 'Cuánto tiempo',
+        p: ['Hasta que te des de baja o me pidas borrarlos. Los mensajes del formulario de contacto, lo que dure la conversación.'],
+      },
+      {
+        h: 'Tus derechos',
+        p: [
+          'Puedes acceder a tus datos, corregirlos o borrarlos, oponerte a su uso o limitarlo, llevártelos y retirar tu consentimiento cuando quieras: escribe a hello@srperera.com. Si crees que no los trato bien, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).',
+        ],
+      },
+    ],
+  },
   welcome: {
     title: 'Ya estás dentro · Mario Perera',
     eyebrow: 'Suscripción',
@@ -272,6 +230,7 @@ export const ui: typeof en.ui = {
     placeholder: 'Tu email',
     button: 'Suscríbete',
     consent: 'Acepto recibir correos de Mario Perera. Puedes darte de baja cuando quieras.',
+    privacy: 'Política de privacidad',
     email: 'Escribe un email válido.',
     noConsent: 'Marca la casilla para que pueda escribirte.',
     wait: 'Un momento: la verificación aún está cargando. Inténtalo de nuevo.',

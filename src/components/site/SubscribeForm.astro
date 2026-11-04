@@ -8,11 +8,9 @@ interface Props {
   button?: string;
   // Spanish keyword guide (/guia/<palabra>): source tiktok, keyword set by the page, confirmation in place.
   guide?: boolean;
-  // Vault waitlist (/vault/join): POST /lead with vault: true, no Substack, confirmation in place.
-  vault?: boolean;
 }
 
-const { id, source, guide = false, vault = false } = Astro.props;
+const { id, source, guide = false } = Astro.props;
 const lang = guide ? 'es' : langOf(Astro.currentLocale);
 
 const msg = guide
@@ -21,6 +19,7 @@ const msg = guide
       placeholder: 'Tu email',
       button: 'Enviármela',
       consent: 'Acepto recibir correos de Mario Perera. Puedes darte de baja cuando quieras.',
+      privacy: 'Política de privacidad',
       email: 'Escribe un email válido.',
       noConsent: 'Marca la casilla para que pueda enviártela.',
       wait: 'Un momento: la verificación aún está cargando. Inténtalo de nuevo.',
@@ -31,9 +30,7 @@ const msg = guide
       sent: 'Te lo he enviado. Revisa tu correo (y la pestaña de promociones).',
       already: 'Ya te lo envié hoy. Revisa tu correo (y la pestaña de promociones).',
     }
-  : vault
-    ? copy(lang).ui.join.form
-    : copy(lang).ui.form;
+  : copy(lang).ui.form;
 const button = Astro.props.button ?? msg.button;
 ---
 
@@ -43,8 +40,7 @@ const button = Astro.props.button ?? msg.button;
   data-source={source}
   data-lead={guide ? 'tiktok' : 'web'}
   data-api={`${site.apiUrl}/lead`}
-  data-substack={guide || vault ? undefined : site.substackUrl}
-  data-vault={vault ? '' : undefined}
+  data-substack={guide ? undefined : site.substackUrl}
   data-welcome="/welcome"
   data-msg={JSON.stringify(msg)}
   novalidate
@@ -60,7 +56,7 @@ const button = Astro.props.button ?? msg.button;
   </div>
   <label class="consent">
     <input type="checkbox" name="consent" required />
-    <span>{msg.consent}</span>
+    <span>{msg.consent} <a href="/privacy">{msg.privacy}</a>.</span>
   </label>
   <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} data-theme="light" data-language={lang}></div>
   <p class="subscribe-error" role="alert" hidden></p>
@@ -223,7 +219,6 @@ const button = Astro.props.button ?? msg.button;
             source: form.dataset.lead,
             consent: true,
             turnstile: token,
-            vault: form.dataset.vault !== undefined || undefined,
           }),
         });
         status = r.status;

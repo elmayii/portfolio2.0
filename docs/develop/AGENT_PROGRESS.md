@@ -3,6 +3,32 @@
 > Handoff log. One entry per meaningful step, **newest first** (the ordering is declared in the
 > protocol; never mix orderings). Do not exaggerate progress.
 
+## 2026-11-04 — Sprint 02 / Batch 12 — No Vault and a privacy policy
+
+Status: DONE (branch `cdev/sprint-02-batch-12`, cut from `cdev/sprint-02-batch-11` @ `8b8afe4`)
+
+Completed:
+- Vault removed: `VaultCard` off the home, nav link, `/welcome` offer (only the confirmation stays),
+  `src/pages/{,es/}vault/join.astro`, `Vault*.astro` components, `ui.vault/offer/join`, `pricing`,
+  `packs`, `checkout`, the form's `vault` prop. Twins: `/`, `/welcome`, `/privacy`.
+- `/privacy` + `/es/privacy` (copy `ui.privacy`, traced to `api/` and `functions/`); footer link and
+  a privacy link after each subscribe consent line (web and `/guia`).
+- README, AGENTS.md, DECISIONS, SPRINTS updated.
+
+Verification:
+- `npm run check`: pass (0 errors, 0 warnings, 13 legacy hints). `npm run build`: pass (9 pages; sitemap `/`, `/privacy/`).
+- `grep -ril vault dist --include=*.html`: none.
+- `wrangler pages dev dist` (:8812), curl es-ES / en-US: `/`, `/welcome/`, `/privacy/` 200 in the right language;
+  `/vault/join/` 404; `/es/privacy/` 301: pass.
+- Playwright 375×812: `/privacy` (es) renders, `/` no overflow, nav Leer · Proyectos · Trabaja conmigo · EN ·
+  Suscríbete, no "vault" text. Console: only the pre-existing local-origin errors (CORS `/posts`, Turnstile).
+- Live `api.srperera.com`: `GET /posts` 200, `POST /contact` answers (400 `invalid_body` on `{}`) → Batch 08's
+  Worker is deployed.
+- Evidence: workspace `logs/evidence/02-12/privacy-es-375.png`.
+
+Next:
+- Batch 06: push for a Pages preview → Mario reviews (privacy text) → `main` → srperera.com.
+
 ## 2026-10-28 — Sprint 02 / Batch 11 — Language from the browser, one URL per page (SYS-01-B02)
 
 Status: DONE (branch `cdev/sprint-02-batch-11`, cut from `cdev/sprint-02-batch-10` @ `2a2b89a`; not pushed, not deployed)

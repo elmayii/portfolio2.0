@@ -450,6 +450,21 @@ Acceptance:
 - Playwright at 1280/375 with locale `es-ES` and `en-US`: right language, no `/es/` in the
   address bar, the switch flips the language and it sticks after reload.
 
+### Batch 12 — No Vault and a privacy policy, then publish
+
+Status: DONE (2026-11-04, branch `cdev/sprint-02-batch-12`; local acceptance on `wrangler pages dev`)
+
+Source: Mario, 2026-11-04 (DECISIONS). Runs before Batch 06 (publish).
+
+Tasks:
+- Remove every Vault surface and its copy; `/welcome` keeps only the confirmation.
+- `/privacy` (EN/ES twin), linked from the footer and the subscribe forms' consent line.
+
+Acceptance:
+- `npm run check`, `npm run build` green; no "vault" in `dist/**/*.html`; `/vault/join/` → 404.
+- `wrangler pages dev`: `/`, `/welcome/`, `/privacy/` in the browser's language; Playwright 375px
+  without overflow.
+
 ## PROPOSAL — Next phase drafts (not active)
 
 - Hero photo weight: `HeroImage.jpg` is 1706×2560 / 390KB, shown at ≤420×525 CSS px; a ~840px

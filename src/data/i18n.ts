@@ -13,7 +13,7 @@ export const copy = (lang: Lang) => (lang === 'es' ? es : en);
 export const publicPath = (pathname: string) => pathname.replace(/^\/es(\/|$)/, '/');
 
 // Pages that exist in both languages. /guia (Spanish only) and the 404 have no twin.
-const twins = ['/', '/welcome', '/vault/join'];
+const twins = ['/', '/welcome', '/privacy'];
 
 /** Whether the page at `pathname` exists in both languages (the header shows the ES/EN switch). */
 export const hasTwin = (pathname: string) => twins.includes(publicPath(pathname).replace(/(.)\/$/, '$1'));

@@ -1,0 +1,62 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteHeader from '../components/site/SiteHeader.astro';
+import SiteFooter from '../components/site/SiteFooter.astro';
+import { copy, langOf } from '../data/i18n';
+// Also built as /es/privacy (src/pages/es/privacy.astro), served at /privacy to Spanish browsers. Copy: ui.privacy.
+const t = copy(langOf(Astro.currentLocale)).ui.privacy;
+---
+
+<Layout title={t.title} description={t.description}>
+  <SiteHeader />
+  <main class="wrap legal">
+    <h1>{t.h1}</h1>
+    <p class="updated mono">{t.updated}</p>
+    {
+      t.sections.map((s) => (
+        <section>
+          <h2>{s.h}</h2>
+          {s.p.map((p) => <p>{p}</p>)}
+        </section>
+      ))
+    }
+  </main>
+  <SiteFooter />
+</Layout>
+
+<style>
+  .legal {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    max-width: 760px;
+    padding-top: 72px;
+    padding-bottom: 96px;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(36px, 5vw, 56px);
+    line-height: 1;
+  }
+
+  .updated {
+    margin: -12px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  h2 {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 21px;
+  }
+
+  p {
+    margin: 0 0 10px;
+    color: var(--body);
+  }
+</style>

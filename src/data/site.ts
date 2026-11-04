@@ -98,19 +98,6 @@ export const builds = [
   },
 ];
 
-// Packs with an empty key are not rendered.
-export const packs = [
-  { key: 'PLAYBOOK', text: 'Lead sheet, router, drafter and call follow-ups' },
-  { key: 'RADAR', text: 'The daily search task that finds open prize money' },
-  { key: '', text: '[One line on what it builds]' }, // [NEXT PACK]
-];
-
-// Stripe payment links for /welcome; a plan without a link is not rendered.
-export const checkout = { monthly: '', yearly: '' };
-
-// Vault, individuals only (DECISIONS 2026-10-28); company prices come later.
-export const pricing = { monthly: 10, yearly: 96, currency: '€' };
-
 // Current projects on the home (DECISIONS 2026-10-28); each line comes from the project's own site or README.
 // Screenshots taken 2026-10-28 (site hero; CDev: README header on GitHub).
 export const projects = [
@@ -163,91 +150,12 @@ export const ui = {
     nav: 'Main',
     read: 'Read',
     builds: 'Projects',
-    vault: 'Vault',
     work: 'Work with me',
     subscribe: 'Subscribe',
     switch: 'ES', // link to the same page in the other language
     switchName: 'Español',
   },
-  footer: { nav: 'Social' },
-  vault: {
-    eyebrow: 'The Vault · for members',
-    title: 'My AI systems, set up by your AI.',
-    text: 'The skills and packs from my videos, connected to your AI. Tell it what your business does and it sets them up with you.',
-    cta: 'Join the Vault',
-    href: '/vault/join',
-  },
-  // The Vault offer on /welcome and /vault/join (Batch 09). No pack names: the pieces are described by kind.
-  offer: {
-    eyebrow: 'The Vault · for members',
-    title: 'The posts show you how. The Vault gives you the result.',
-    text: 'The newsletter stays free: every post explains how I build it. The Vault hands you what I built, ready and connected to your AI.',
-    soon: "Opening soon: joining today puts you on the waitlist, and I'll write to you the day it opens.",
-    benefits: [
-      'Take the finished piece, not the tutorial.',
-      'Your AI sets it up with you, for your business.',
-      'New pieces arrive as the posts come out.',
-    ],
-    insideEyebrow: "What's inside",
-    insideTitle: 'Everything behind the posts.',
-    inside: [
-      { title: 'Skills and packs', text: 'The skills and packs I build in the videos, ready to use.' },
-      { title: 'The connector', text: 'Connect the Vault to your AI (Claude or ChatGPT) and it can use every piece.' },
-      { title: 'The full guides', text: 'Behind each post, the complete guide: a PDF with every prompt.' },
-    ],
-    plansEyebrow: 'Membership',
-    plansTitle: 'One price. Everything inside.',
-    monthly: 'Monthly',
-    yearly: 'Yearly',
-    perMonth: '/month',
-    perYear: '/year',
-    yearlyNote: 'per month, billed yearly',
-    individuals: 'For individuals. Cancel anytime.',
-    cta: 'Join the Vault',
-    faqTitle: 'Questions',
-    faq: [
-      {
-        q: 'What do I get?',
-        a: 'The results behind the posts: the skills and packs from the videos, the connector to your AI and the full guide with PDF and prompts for each post.',
-      },
-      { q: 'Do the free posts keep coming?', a: 'Yes. The newsletter stays free and keeps explaining how I build everything.' },
-      { q: 'Can I cancel?', a: 'Anytime, monthly or yearly. You keep access until the end of the period you paid for.' },
-    ],
-    noThanks: "No thanks, I'll stay free",
-  },
-  join: {
-    title: 'The Vault · Mario Perera',
-    description: 'Get the services I build in my posts, ready and connected to your AI. 10 €/month or 96 €/year.',
-    eyebrow: 'The Vault',
-    h1: 'Get the services I build in my posts. Ready, and connected to your AI.',
-    lede: 'Each post shows how I replace a paid app with AI. In the Vault you get the finished piece, and your AI sets it up with you.',
-    cta: 'Join the waitlist',
-    howEyebrow: 'How it works',
-    howTitle: 'Three steps.',
-    steps: [
-      { title: 'Connect', text: 'Connect the Vault to your AI: Claude or ChatGPT.' },
-      { title: 'Pick a piece', text: 'Choose a skill, a pack or a guide from the posts.' },
-      { title: 'Your AI sets it up', text: 'Tell it what your business does. It installs the piece with you.' },
-    ],
-    joinTitle: 'Join the Vault.',
-    joinText: "The Vault isn't open yet. Leave your email and I'll write to you the day it opens.",
-    faqOpen: { q: 'When does it open?', a: "Soon. Join the waitlist and I'll email you the day it opens." },
-    form: {
-      label: 'Your email',
-      placeholder: 'Enter your email',
-      button: 'Join the list',
-      consent: 'I agree to get emails from Mario Perera about the Vault. Unsubscribe anytime.',
-      email: 'Enter a valid email address.',
-      noConsent: 'Tick the box so I can email you.',
-      wait: 'One moment: the human check is still loading. Try again.',
-      invalid: "That email doesn't look right. Check it and try again.",
-      forbidden: 'The human check failed. Try again.',
-      limited: 'Too many tries. Wait a minute and try again.',
-      failed: 'Something went wrong. Try again in a minute.',
-      sent: "You're on the list. I've sent you a confirmation email.",
-      already: "You're already on the list. I'll write when the Vault opens.",
-    },
-  },
+  footer: { nav: 'Social', privacy: 'Privacy' },
   latest: {
     eyebrow: 'From the newsletter',
     title: 'The latest cut.',
@@ -313,6 +221,43 @@ export const ui = {
     text: "I'm a software engineer, trained at CUJAE in Havana. You know your job and your business better than I do; I know how to build with AI. I build in public: CDEV, Compiss and Baskion Innovation with my team.",
     markAlt: "The word SaaS struck through, Mario Perera's mark",
   },
+  // /privacy (2026-11-04). What it says traces to api/ (D1 `people`/`requests`, Cloudflare Email) and functions/ (`lang` cookie).
+  privacy: {
+    title: 'Privacy · Mario Perera',
+    description: 'What srperera.com collects, why, who processes it and how to delete it.',
+    h1: 'Privacy policy',
+    updated: 'Last updated: 4 November 2026',
+    sections: [
+      {
+        h: 'Who is responsible',
+        p: ['Mario Manuel Perera Valdés (Mario Perera). Write to hello@srperera.com for anything about your data.'],
+      },
+      {
+        h: 'What I collect and why',
+        p: [
+          'Subscribe and guide forms: your email, where you came from (web, Instagram or TikTok), the guide you asked for and when you gave consent. I use them to send you what you asked for and my emails. Legal basis: your consent.',
+          "«Let's talk» form: your name, email, topic and message. I use them only to answer you. Legal basis: your request.",
+          'Cloudflare Turnstile checks that a form is sent by a person, not a bot. The only cookie this site sets is «lang», which remembers your language. No ads, no tracking.',
+        ],
+      },
+      {
+        h: 'Who processes it',
+        p: [
+          "Cloudflare hosts the site, stores the data and sends the emails. If you subscribe to the newsletter, Substack handles that subscription under its own privacy policy. Both may process data outside the EU under the European Commission's standard contractual clauses. I never sell your data.",
+        ],
+      },
+      {
+        h: 'How long',
+        p: ['Until you unsubscribe or ask me to delete it. Messages from the contact form, for as long as the conversation needs.'],
+      },
+      {
+        h: 'Your rights',
+        p: [
+          'You can access, correct or delete your data, object to or limit its use, take it with you and withdraw your consent at any time: write to hello@srperera.com. If you think I am not handling it well, you can complain to the Spanish Data Protection Agency (aepd.es).',
+        ],
+      },
+    ],
+  },
   welcome: {
     title: "You're in · Mario Perera",
     eyebrow: 'Subscribed',
@@ -326,6 +271,7 @@ export const ui = {
     placeholder: 'Enter your email',
     button: 'Subscribe',
     consent: 'I agree to get emails from Mario Perera. Unsubscribe anytime.',
+    privacy: 'Privacy policy',
     email: 'Enter a valid email address.',
     noConsent: 'Tick the box so I can email you.',
     wait: 'One moment: the human check is still loading. Try again.',

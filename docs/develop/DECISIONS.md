@@ -2,6 +2,14 @@
 
 > Append decisions as they are made. Format: date — decision — rationale.
 
+- 2026-11-04 — **No Vault; privacy policy before publishing** (Batch 12, Mario): the Vault is neither
+  mentioned nor exists (home card, nav link, `/welcome` offer, `/vault/join` and their copy removed;
+  `pricing`, `packs`, `checkout` gone). The paid product is a training (Drive
+  `claude/Formacion_y_taller_v1.md`) on its own subdomain, reached from srperera.com once built;
+  nothing about it on the site yet (Mario: "Nada por ahora"). Batch 09's D1 migration and Substack
+  welcome email are dropped; the Worker's optional `vault` flag on `/lead` stays unused. A minimal
+  `/privacy` (EN/ES) is added because the forms collect emails (GDPR); legal notice (LSSI) waits on
+  Mario's NIF and address. Priority: publish the landing as it is.
 - 2026-10-28 — **Language from the browser, not the route** (Batch 11): one URL per page; a Pages
   Function picks Spanish or English from the `lang` cookie, else `Accept-Language` (`es*` →
   Spanish, anything else → English); `/es/…` 301s to the unprefixed URL. This Pages Function is

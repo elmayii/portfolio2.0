@@ -6,8 +6,8 @@ This file guides any coding agent working in this repository. Read it before tou
 ## What this repo is
 
 Static personal site of Mario Perera (sr_perera), built with Astro: the free SaaS-Killing World
-newsletter, free guides delivered by keyword, the paid member vault offer and the "work with me"
-services for companies.
+newsletter, free guides delivered by keyword and the "work with me" contact. No vault (removed 2026-11-04);
+the paid training will live on its own subdomain.
 
 **Role:** frontend — a static site with no backend of its own; external services (Substack,
 Google Sheets, later Stripe and PostHog) are reached by link only. Its hardest gate is not a
@@ -36,7 +36,7 @@ package manager: **npm** (`package-lock.json`).
 
 ## Architecture and patterns (extracted from this repo, see `docs/develop/RECOGNITION.md`)
 
-- **Static output:** `/` (`src/pages/index.astro`), `/welcome`, `/vault/join`, `/guia/` (served for
+- **Static output:** `/` (`src/pages/index.astro`), `/welcome`, `/privacy`, `/guia/` (served for
   every `/guia/<palabra>` by `public/_redirects`, which also holds the `/r/<palabra>` redirects).
   No adapter, no API routes, no SSR. The API is the separate Worker in `api/` (`api.srperera.com`).
 - **Language from the browser, one URL per page (Sprint 02 / Batch 11):** the Spanish pages are
@@ -46,7 +46,7 @@ package manager: **npm** (`package-lock.json`).
   (anything else → English), and 301s `/es/…` to the unprefixed URL. `/guia` and `/r` are Spanish
   only and bypass it. Internal links never carry `/es/`; canonical is the unprefixed URL; no hreflang.
 - **Copy lives in data, not components:** `src/data/site.ts` exports `site`, `socials`,
-  `steps`, `series`, `builds`, `projects`, `packs`, `checkout`, `pricing` (Latest comes from the Worker's
+  `steps`, `series`, `builds`, `projects` (Latest comes from the Worker's
   `GET /posts` at runtime), plus `ui` and `doors` (interface copy). `src/data/site.es.ts` mirrors every
   export in Spanish (`src/data/i18n.ts` picks one by `Astro.currentLocale`). A text change
   edits `site.ts` and `site.es.ts`;
@@ -74,7 +74,7 @@ package manager: **npm** (`package-lock.json`).
 
 ## Development principles
 
-- **Additive by default.** Live contracts do not break: routes, anchors (`#read #built #vault
+- **Additive by default.** Live contracts do not break: routes, anchors (`#read #built
   #work #join`) and the `/welcome?source=` query stay stable.
 - **Reuse before writing.** Existing tokens, shared classes, `site.ts` and patterns first;
   smallest correct diff; no speculative abstractions, no new dependencies without a gate.

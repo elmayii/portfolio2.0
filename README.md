@@ -16,15 +16,15 @@ npm run preview    # serve dist/ locally
 
 | Route | What it is |
 | --- | --- |
-| `/` | Home: hero, Vault card, «The latest cut» (from `GET /posts`), current projects, about, «Let's talk» (form → `POST /contact`, emailed to `hello@srperera.com`) |
-| `/welcome` | Shown after the email form: confirmation, then the Vault offer (prices, what's inside, FAQ) with plan buttons to `/vault/join` (noindex) |
-| `/vault/join` | The Vault (noindex until it exists): how it works, what's inside, prices and the waitlist form (`POST /lead` with `vault: true`). `?from=welcome`, the link in the Substack welcome email, opens on the prices and the form |
-| Language | One URL per page. `/`, `/welcome` and `/vault/join` come in English and Spanish at the same address: `functions/_middleware.ts` (a Pages Function, language only) serves the Spanish build (`dist/es/…`, copy from `src/data/site.es.ts`) when the `lang` cookie is `es`, or, without a cookie, when the browser's first `Accept-Language` entry is Spanish; any other language gets English. The header `ES`/`EN` switch sets the cookie (1 year) and reloads. Old `/es/…` links answer 301 to the unprefixed URL and set `lang=es` |
+| `/` | Home: hero, «The latest cut» (from `GET /posts`), current projects, about, «Let's talk» (form → `POST /contact`, emailed to `hello@srperera.com`) |
+| `/welcome` | Shown after the email form: confirmation and the Substack link (noindex) |
+| `/privacy` | Privacy policy (GDPR): who, what is collected, processors, rights. Linked from the footer and every subscribe form |
+| Language | One URL per page. `/`, `/welcome` and `/privacy` come in English and Spanish at the same address: `functions/_middleware.ts` (a Pages Function, language only) serves the Spanish build (`dist/es/…`, copy from `src/data/site.es.ts`) when the `lang` cookie is `es`, or, without a cookie, when the browser's first `Accept-Language` entry is Spanish; any other language gets English. The header `ES`/`EN` switch sets the cookie (1 year) and reloads. Old `/es/…` links answer 301 to the unprefixed URL and set `lang=es` |
 | `/guia/<palabra>` | Spanish keyword guide form (noindex): one static page, served for every keyword by a rewrite in `public/_redirects` |
 | `/r/<palabra>` | Redirect to the guide's Substack post: one line per guide in `public/_redirects` (`/r/playbook` → `/`, 301) |
 | any other path | HTTP 404: "Página no encontrada" for a Spanish visitor (the middleware serves `dist/es/404/`), "Page not found" otherwise, "Este post no existe" under `/r/` |
 
-The Vault is not open yet: joining puts you on the waitlist (`people.vault_waitlist_at` in D1). Prices: 10 €/month, 96 €/year (`pricing` in `src/data/site.ts`).
+There is no Vault (removed 2026-11-04): the paid product is a training that will live on its own subdomain, reached from srperera.com once it exists.
 
 Copy, links and prices live in `src/data/site.ts`; the Spanish copy in `src/data/site.es.ts` (same shape). Components are in `src/components/site/`.
 
@@ -42,10 +42,11 @@ Copy, links and prices live in `src/data/site.ts`; the Spanish copy in `src/data
 - [x] Placeholders without a value are hidden (reader count, next episode, next pack)
 - [x] Real links for TikTok, X and Substack in `src/data/site.ts`
 - [x] Email form posts to `https://api.srperera.com/lead` (Turnstile + consent); Latest reads the Worker's `GET /posts`
-- [ ] «Let's talk» form live: needs the Worker redeploy with `POST /contact` (Sprint 02 / Batch 08)
-- [ ] Vault waitlist live: needs the D1 migration `api/migrations/0001_vault_waitlist.sql` on the remote database and the Worker redeploy (Sprint 02 / Batch 09)
-- [ ] Substack welcome email pasted in Substack's settings (`docs/develop/reports/sprint-02-batch-09-welcome-email.txt`)
-- [ ] Stripe checkout links on `/welcome` and `/vault/join` (the Vault is a waitlist for now)
+- [x] «Let's talk» form live: `POST /contact` answers on api.srperera.com (checked 2026-11-04)
+- [x] Vault removed (2026-11-04); its D1 migration and welcome email are dropped
+- [x] Privacy policy at `/privacy`
+- [ ] Legal notice (LSSI): needs Mario's NIF and address
+- [ ] Training on its own subdomain, linked from srperera.com when it exists
 - [ ] PostHog with UTM capture and the event list from the plan
 - [x] Spanish version by browser language (same URL, Pages Function; Mario reviews the Spanish copy on the preview before publishing)
 
