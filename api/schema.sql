@@ -1,12 +1,12 @@
--- D1 `srperera` — contract workspace/contracts/sb-01-01.md. Idempotent: safe to re-run.
+-- D1 `srperera` — contracts workspace/contracts/sb-01-01.md and sb-03-02.md. Idempotent: safe to re-run.
 
--- One row per email; also used by the vault (SYSTEM Sprint 02).
+-- One row per email; also the training waitlist (`waitlist_at`).
 CREATE TABLE IF NOT EXISTS people (
   email      TEXT PRIMARY KEY,                -- lowercased, trimmed
   source     TEXT NOT NULL CHECK (source IN ('instagram', 'tiktok', 'web')), -- first origin
   consent_at TEXT NOT NULL,                   -- ISO 8601 UTC
   substack   TEXT,                            -- null until synced with the Substack CSV
-  vault_waitlist_at TEXT,                     -- null unless on the Vault waitlist (first sign-up date; Batch 09)
+  waitlist_at TEXT,                           -- null unless on the training waitlist (first sign-up date; Batch 13)
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );

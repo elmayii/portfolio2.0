@@ -1,14 +1,14 @@
 // srperera-api — POST https://api.srperera.com/lead for ManyChat (X-Lead-Secret), the TikTok guide page, the
-// site's subscribe form and the Vault waitlist (`vault: true`) (Turnstile + per-IP limit); POST /contact for the «Let's talk» form (Turnstile + per-IP
+// site's subscribe form and the training waitlist (`waitlist: true`) (Turnstile + per-IP limit); POST /contact for the «Let's talk» form (Turnstile + per-IP
 // limit, emailed to hello@); GET /posts for the site's «The latest cut».
-// Contract: workspace workspace/contracts/sb-01-01.md.
+// Contracts: workspace workspace/contracts/sb-01-01.md and sb-03-02.md.
 // Pure logic lives in lead.ts (tested by lead.test.ts: `node --test "api/**/*.test.ts"`).
-import { contactEmail, guideEmail, parseContact, parseLead, toPosts, underDailyCap, vaultEmail } from './lead.ts';
+import { contactEmail, guideEmail, parseContact, parseLead, toPosts, underDailyCap, waitlistEmail } from './lead.ts';
 
 const FROM = { email: 'guides@mail.srperera.com', name: 'Mario Perera' };
 const REPLY_TO = 'hello@srperera.com';
-// The site calls the API cross-origin (it lives on api.srperera.com); ManyChat calls server to server.
-const SITE_ORIGIN = 'https://srperera.com';
+// Both sites call the API cross-origin (it lives on api.srperera.com); ManyChat calls server to server.
+const ALLOWED_ORIGINS = ['https://srperera.com', 'https://juniorroadmap.com'];
 
 const json = (status: number, body: Record<string, unknown>) => Response.json(body, { status });
 
@@ -136,7 +136,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
   }
 
   const now = new Date().toISOString();
-  // One transaction: upsert the person, count today's earlier requests, record this one, and with `vault`
+  // One transaction: upsert the person, count today's earlier requests, record this one, and with `waitlist`
   // mark the waitlist date (first time only: an existing date is kept).
   const [, prior, , joined] = await env.DB.batch<{ n: number }>([
     env.DB.prepare(
@@ -153,19 +153,19 @@ async function handle(request: Request, env: Env): Promise<Response> {
       lead.source,
       now,
     ),
-    ...(lead.vault
+    ...(lead.waitlist
       ? [
           env.DB.prepare(
-            'UPDATE people SET vault_waitlist_at = ?2, updated_at = ?2 WHERE email = ?1 AND vault_waitlist_at IS NULL',
+            'UPDATE people SET waitlist_at = ?2, updated_at = ?2 WHERE email = ?1 AND waitlist_at IS NULL',
           ).bind(lead.email, now),
         ]
       : []),
   ]);
 
-  // Vault: one confirmation, only when this request put the person on the list; never a guide email.
-  const mail = lead.vault
+  // Waitlist: one confirmation, only when this request put the person on the list; never a guide email.
+  const mail = lead.waitlist
     ? joined?.meta.changes
-      ? vaultEmail()
+      ? waitlistEmail(lead.lang)
       : null
     : lead.keyword !== null && underDailyCap(prior.results[0]?.n ?? 0)
       ? guideEmail(lead.keyword)
@@ -186,10 +186,9 @@ async function handle(request: Request, env: Env): Promise<Response> {
 export default {
   async fetch(request, env): Promise<Response> {
     const response = await handle(request, env);
-    if (request.headers.get('Origin') === SITE_ORIGIN) {
-      response.headers.set('Access-Control-Allow-Origin', SITE_ORIGIN);
-      response.headers.set('Vary', 'Origin');
-    }
+    const origin = request.headers.get('Origin');
+    if (origin && ALLOWED_ORIGINS.includes(origin)) response.headers.set('Access-Control-Allow-Origin', origin);
+    response.headers.set('Vary', 'Origin'); // on every answer: the header depends on the Origin, also when it is left out
     return response;
   },
 } satisfies ExportedHandler<Env>;

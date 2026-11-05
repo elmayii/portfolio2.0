@@ -10,7 +10,7 @@ import {
   parseLead,
   toPosts,
   underDailyCap,
-  vaultEmail,
+  waitlistEmail,
 } from './lead.ts';
 
 const base = { email: 'Ana@Example.com ', source: 'instagram', consent: true };
@@ -21,29 +21,46 @@ test('valid body is normalised', () => {
     keyword: 'playbook',
     source: 'instagram',
     turnstile: null,
-    vault: false,
+    waitlist: false,
+    lang: 'es',
   });
   assert.deepEqual(parseLead({ ...base, source: 'web', turnstile: 'tok' }), {
     email: 'ana@example.com',
     keyword: null,
     source: 'web',
     turnstile: 'tok',
-    vault: false,
+    waitlist: false,
+    lang: 'es',
   });
 });
 
-test('vault waitlist flag', () => {
-  const lead = parseLead({ ...base, source: 'web', vault: true, turnstile: 'tok' });
-  assert.ok(typeof lead === 'object' && lead.vault === true && lead.keyword === null);
-  const free = parseLead({ ...base, vault: false });
-  assert.ok(typeof free === 'object' && free.vault === false);
-  for (const vault of ['true', 1, null]) assert.equal(parseLead({ ...base, vault }), 'invalid_body', String(vault));
-  const mail = vaultEmail();
-  assert.match(mail.subject, /Vault/);
-  for (const part of [mail.text, mail.html]) {
-    assert.match(part, /lista de espera del Vault/);
-    assert.match(part, /darte de baja/);
-    assert.doesNotMatch(part, /srperera\.com\/r\//); // no guide link
+test('waitlist flag and lang', () => {
+  const lead = parseLead({ ...base, source: 'web', waitlist: true, lang: 'en', turnstile: 'tok' });
+  assert.ok(typeof lead === 'object' && lead.waitlist === true && lead.lang === 'en' && lead.keyword === null);
+  const free = parseLead({ ...base, waitlist: false });
+  assert.ok(typeof free === 'object' && free.waitlist === false && free.lang === 'es'); // lang defaults to es
+  for (const waitlist of ['true', 1, null]) assert.equal(parseLead({ ...base, waitlist }), 'invalid_body', String(waitlist));
+  for (const lang of ['fr', 'ES', '', 1, null]) assert.equal(parseLead({ ...base, lang }), 'invalid_body', String(lang));
+});
+
+test('the old vault flag is no longer special', () => {
+  for (const vault of [true, false, 'true', 1, null]) assert.deepEqual(parseLead({ ...base, vault }), parseLead(base), String(vault));
+});
+
+test('waitlist email: founder place with both prices and VAT, the training, the reply footer, in its language', () => {
+  const copy = {
+    es: [/plaza de fundador/, /97 € en vez de 197 €, IVA incluido/, /Te voy a escribir a este correo cuando abra/, /darte de baja o borrar tus datos/],
+    en: [/founder's place/, /€97 instead of €197, VAT included/, /I'll write to you at this address when it opens/, /unsubscribe or delete your data/],
+  };
+  for (const lang of ['es', 'en'] as const) {
+    const mail = waitlistEmail(lang);
+    for (const part of [mail.text, mail.html]) {
+      for (const line of copy[lang]) assert.match(part, line);
+      assert.match(part, /https:\/\/juniorroadmap\.com/);
+      assert.doesNotMatch(part, /srperera\.com\/r\//); // no guide link
+    }
+    assert.ok(mail.html.includes(`<html lang="${lang}">`));
+    assert.match(mail.subject, copy[lang][0]);
   }
 });
 
@@ -68,6 +85,8 @@ test('malformed body -> invalid_body', () => {
     { ...base, keyword: 7 },
     { ...base, turnstile: 1 },
     { ...base, turnstile: 'x'.repeat(2049) },
+    { ...base, waitlist: 'true' },
+    { ...base, lang: 'fr' },
   ];
   for (const body of bad) assert.equal(parseLead(body), 'invalid_body', JSON.stringify(body)?.slice(0, 60));
 });
@@ -93,6 +112,24 @@ test('guide email carries the guide link, the Substack button and the reply foot
     assert.match(part, /Responde a este correo para darte de baja o borrar tus datos\./);
   }
   assert.match(m.subject, /playbook/);
+});
+
+test('guide email: only gta6 carries the founder place, right after the guide link', () => {
+  const gta6 = guideEmail('gta6');
+  for (const part of [gta6.text, gta6.html]) {
+    const guide = part.indexOf('https://srperera.com/r/gta6');
+    const list = part.indexOf('https://juniorroadmap.com/#lista');
+    const join = part.indexOf('https://srperera.substack.com/subscribe');
+    assert.ok(guide >= 0 && guide < list && list < join, 'guide, then waitlist, then Substack');
+    assert.match(part, /plaza de fundador en la formación \(97 € en vez de 197 €, IVA incluido\)/);
+  }
+  const other = guideEmail('rol');
+  for (const part of [other.text, other.html]) assert.doesNotMatch(part, /juniorroadmap|fundador|197/);
+  // Nothing else changes: without that line, gta6's email is any other keyword's.
+  const same = (s: string) => s.replaceAll('/r/rol', '/r/gta6').replaceAll('Tu guía: rol', 'Tu guía: gta6');
+  assert.equal(gta6.text.replace(/Y si quieres plaza.*\n.*#lista\n\n/, ''), same(other.text));
+  assert.equal(gta6.html.replace(/<p>Y si quieres plaza.*#lista<\/a><\/p>\n/, ''), same(other.html));
+  assert.equal(gta6.subject, same(other.subject));
 });
 
 test('posts: Substack archive mapped to {title, subtitle, url, date, cover}, max 3, junk dropped', () => {

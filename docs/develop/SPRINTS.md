@@ -1,7 +1,7 @@
 # Sprints — srperera.com · SaaS-Killing World
 
 > Plan consumed by docs/develop/AGENT_EXECUTION_PROTOCOL.md. Exactly one sprint is `ACTIVE`.
-> Batches run sequentially. States: PENDING | READY | IN_PROGRESS | BLOCKED | DONE.
+> Batches run sequentially. States: PENDING | READY | IN_PROGRESS | BLOCKED | DONE | SUPERSEDED.
 
 ## Sprint 01 — Green gates and runtime baseline
 
@@ -340,7 +340,7 @@ Acceptance:
 
 ### Batch 09 — Vault offer: `/welcome`, `/vault/join` and the welcome email
 
-Status: BLOCKED — all ungated work done (2026-10-28); waits for the human's remote D1 migration, Worker redeploy and pasting the welcome email in Substack, then the live checks
+Status: SUPERSEDED — its Vault waitlist was dropped on 2026-11-04 (DECISIONS); Batch 13 replaces it
 
 System Reference: SYS-01-B02 (contract: workspace `workspace/contracts/sb-01-01.md`, `vault`
 field and `people.vault_waitlist_at`). Runs after Batch 08.
@@ -468,7 +468,7 @@ Acceptance:
 
 ### Batch 13 — `POST /lead` waitlist for the training (founder place)
 
-Status: READY
+Status: BLOCKED — all ungated work done (2026-11-06, branch `cdev/sprint-02-batch-13`, report `docs/develop/reports/sprint-02-batch-13.md`); waits for the human's remote D1 migration and Worker redeploy, then the live checks
 
 System Reference: SYS-03-B02 (workspace `docs/develop/SPRINTS.md`). Contract: workspace
 `workspace/contracts/sb-03-02.md`.

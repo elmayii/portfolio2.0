@@ -2,12 +2,14 @@
 // Kept out of index.ts because workerd treats every named export of the main module as an entrypoint.
 
 export type Source = 'instagram' | 'tiktok' | 'web';
+export type Lang = 'es' | 'en';
 export interface Lead {
   email: string;
   keyword: string | null; // null = sign-up without a guide (no email is sent)
   source: Source;
   turnstile: string | null;
-  vault: boolean; // true = Vault waitlist sign-up (no guide email; a confirmation instead)
+  waitlist: boolean; // true = training waitlist sign-up (no guide email; a confirmation instead)
+  lang: Lang; // language of the waitlist confirmation; the guide email stays in Spanish
 }
 
 export const DAILY_CAP = 3; // guide emails per email + keyword per UTC day
@@ -15,6 +17,9 @@ const SOURCES: readonly string[] = ['instagram', 'tiktok', 'web'];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const KEYWORD_RE = /^[a-z0-9-]{1,64}$/;
 const JOIN_URL = 'https://srperera.substack.com/subscribe';
+const TRAINING_URL = 'https://juniorroadmap.com';
+const WAITLIST_URL = `${TRAINING_URL}/#lista`;
+const FOUNDER_PRICE = '97 € en vez de 197 €, IVA incluido'; // Mario, Notion 4/11
 
 /** Lowercased keyword; `null` when absent or blank; `undefined` when malformed. */
 export function normalizeKeyword(raw: unknown): string | null | undefined {
@@ -36,14 +41,22 @@ export function parseLead(body: unknown): Lead | 'invalid_email' | 'invalid_body
     typeof b.source !== 'string' ||
     !SOURCES.includes(b.source) ||
     b.consent !== true ||
-    (b.vault !== undefined && typeof b.vault !== 'boolean') ||
+    (b.waitlist !== undefined && typeof b.waitlist !== 'boolean') ||
+    (b.lang !== undefined && b.lang !== 'es' && b.lang !== 'en') ||
     (turnstile !== null && (typeof turnstile !== 'string' || turnstile.length > 2048))
   ) {
     return 'invalid_body';
   }
   const email = b.email.trim().toLowerCase();
   if (email.length > 254 || !EMAIL_RE.test(email)) return 'invalid_email';
-  return { email, keyword, source: b.source as Source, turnstile, vault: b.vault === true };
+  return {
+    email,
+    keyword,
+    source: b.source as Source,
+    turnstile,
+    waitlist: b.waitlist === true,
+    lang: b.lang === 'en' ? 'en' : 'es',
+  };
 }
 
 /** `prior` = requests for the same email + keyword earlier today (UTC). */
@@ -53,12 +66,16 @@ export function underDailyCap(prior: number): boolean {
 
 export function guideEmail(keyword: string): { subject: string; text: string; html: string } {
   const guide = `https://srperera.com/r/${keyword}`; // keyword is [a-z0-9-] only: safe in URL and HTML
+  // Only gta6 mentions the training: it is revealed in Level 3 (contract sb-03-02).
+  const founder = keyword === 'gta6';
+  const founderLine = `Y si quieres plaza de fundador en la formación (${FOUNDER_PRICE}), apúntate a la lista de espera:`;
   const text = [
     'Hola,',
     '',
     'Aquí tienes la guía que pediste:',
     guide,
     '',
+    ...(founder ? [founderLine, WAITLIST_URL, ''] : []),
     'Si quieres más guías como esta, únete gratis a SaaS-Killing World:',
     JOIN_URL,
     '',
@@ -70,7 +87,7 @@ export function guideEmail(keyword: string): { subject: string; text: string; ht
   const html = `<!doctype html><html lang="es"><body style="margin:0;padding:24px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#111111;line-height:1.5">
 <p>Hola,</p>
 <p>Aquí tienes la guía que pediste:<br><a href="${guide}" style="color:#0057FF">${guide}</a></p>
-<p>Si quieres más guías como esta, únete gratis a SaaS-Killing World:</p>
+${founder ? `<p>${founderLine}<br><a href="${WAITLIST_URL}" style="color:#0057FF">${WAITLIST_URL}</a></p>\n` : ''}<p>Si quieres más guías como esta, únete gratis a SaaS-Killing World:</p>
 <p><a href="${JOIN_URL}" style="display:inline-block;padding:12px 20px;background:#0057FF;color:#ffffff;text-decoration:none;font-weight:bold;border-radius:4px">Unirme a SaaS-Killing World</a></p>
 <p>Mario Perera</p>
 <hr style="border:none;border-top:1px solid #dddddd">
@@ -79,30 +96,39 @@ export function guideEmail(keyword: string): { subject: string; text: string; ht
   return { subject: `Tu guía: ${keyword}`, text, html };
 }
 
-/** Short Spanish confirmation for the Vault waitlist, sent the first time only (contract sb-01-01, Batch 09). */
-export function vaultEmail(): { subject: string; text: string; html: string } {
-  const text = [
-    'Hola,',
-    '',
-    'Ya estás en la lista de espera del Vault. Te escribiré a este correo el día que abra.',
-    '',
-    'Mientras tanto, los posts de SaaS-Killing World siguen llegando gratis:',
-    'https://srperera.substack.com',
-    '',
-    'Mario Perera',
-    '',
-    '--',
-    'Responde a este correo para darte de baja o borrar tus datos.',
-  ].join('\n');
-  const html = `<!doctype html><html lang="es"><body style="margin:0;padding:24px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#111111;line-height:1.5">
-<p>Hola,</p>
-<p>Ya estás en la lista de espera del Vault. Te escribiré a este correo el día que abra.</p>
-<p>Mientras tanto, los posts de SaaS-Killing World siguen llegando gratis:<br><a href="https://srperera.substack.com" style="color:#0057FF">srperera.substack.com</a></p>
+const WAITLIST_COPY = {
+  es: {
+    subject: 'Tienes plaza de fundador',
+    hi: 'Hola,',
+    place: `Ya estás en la lista de espera de la formación, así que tienes plaza de fundador: ${FOUNDER_PRICE}.`,
+    opens: 'Te voy a escribir a este correo cuando abra.',
+    page: 'Y aquí tienes la página de la formación:',
+    footer: 'Responde a este correo para darte de baja o borrar tus datos.',
+  },
+  en: {
+    subject: "You have a founder's place",
+    hi: 'Hi,',
+    place: "You're on the training's waitlist, so you have a founder's place: €97 instead of €197, VAT included.",
+    opens: "I'll write to you at this address when it opens.",
+    page: "And here is the training's page:",
+    footer: 'Reply to this email to unsubscribe or delete your data.',
+  },
+} as const;
+
+/** Confirmation of the training waitlist, sent the first time only (contract sb-03-02, Batch 13). */
+export function waitlistEmail(lang: Lang): { subject: string; text: string; html: string } {
+  const c = WAITLIST_COPY[lang];
+  const text = [c.hi, '', c.place, '', c.opens, '', c.page, TRAINING_URL, '', 'Mario Perera', '', '--', c.footer].join('\n');
+  const html = `<!doctype html><html lang="${lang}"><body style="margin:0;padding:24px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#111111;line-height:1.5">
+<p>${c.hi}</p>
+<p>${c.place}</p>
+<p>${c.opens}</p>
+<p>${c.page}<br><a href="${TRAINING_URL}" style="color:#0057FF">${TRAINING_URL}</a></p>
 <p>Mario Perera</p>
 <hr style="border:none;border-top:1px solid #dddddd">
-<p style="font-size:12px;color:#666666">Responde a este correo para darte de baja o borrar tus datos.</p>
+<p style="font-size:12px;color:#666666">${c.footer}</p>
 </body></html>`;
-  return { subject: 'Estás en la lista del Vault', text, html };
+  return { subject: c.subject, text, html };
 }
 
 // POST /contact — the «Let's talk» form. Emailed to hello@ only, nothing stored (DECISIONS 2026-10-28).

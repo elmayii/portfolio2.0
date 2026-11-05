@@ -2,6 +2,15 @@
 
 > Append decisions as they are made. Format: date — decision — rationale.
 
+- 2026-11-06 — `POST /lead` waitlist, details the contract leaves open (agent, reversible; Sprint 02 / Batch 13): `waitlist`
+  must be a boolean when present (else `invalid_body`, as `vault` was). `lang: null` is `invalid_body` too, and `lang` is
+  validated on every `/lead` although only the confirmation uses it (the guide email stays Spanish). `lang` is not stored:
+  the contract has no column for it, so the future "it's open" email will not know each person's language. `vault` is
+  ignored, not rejected: an old client gets a plain `/lead`. `Vary: Origin` now goes on every answer, not only on allowed
+  origins, because with two origins the header depends on the request and `/posts` is cacheable. CORS and
+  `TURNSTILE_HOSTNAMES` are exact, so `www.juniorroadmap.com` is not allowed (the contract lists the apex).
+  `api/worker-configuration.d.ts` is regenerated with `npx wrangler@4 types` (only the literal and the hash change). The
+  email copy is the agent's on the human's facts, for his review (report and handoff of this batch).
 - 2026-11-06 — **The training lives on juniorroadmap.com, linked directly from here** (SYS-03; Notion «El plan» §4,
   decided by Mario on 2026-11-05). It replaces «own subdomain» and «nothing for now» of 2026-11-04. The waitlist
   (founder place: 97 € instead of 197 €, VAT included) is the Worker's `POST /lead` with `waitlist: true`, which replaces

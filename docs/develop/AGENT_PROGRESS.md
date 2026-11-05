@@ -3,6 +3,75 @@
 > Handoff log. One entry per meaningful step, **newest first** (the ordering is declared in the
 > protocol; never mix orderings). Do not exaggerate progress.
 
+## 2026-11-06 — Sprint 02 / Batch 13 — `POST /lead` waitlist for the training (SYS-03-B02)
+
+Status: BLOCKED — human gates: migration on the remote D1 and Worker redeploy (branch `cdev/sprint-02-batch-13`). All
+ungated work is done and the report is published for `juniorroadmap` S01-B04 and `comunity_panel` S01-B10 and S04-B03.
+
+Completed:
+- `api/src/lead.ts`: `waitlist` replaces `vault`; optional `lang` (`es` | `en`, default `es`, anything else `invalid_body`);
+  `waitlistEmail(lang)` replaces `vaultEmail()`; `guideEmail('gta6')` adds the founder-place line with
+  `https://juniorroadmap.com/#lista`. Every other keyword is byte-identical to the pre-batch code.
+- `api/src/index.ts`: SQL on `people.waitlist_at`; both origins of the contract allowed; `Vary: Origin` on every answer.
+- `api/schema.sql`, `api/migrations/0002_waitlist_rename.sql`, `api/wrangler.jsonc` (`TURNSTILE_HOSTNAMES`) and
+  `api/worker-configuration.d.ts` regenerated (literal and hash only).
+- `api/src/lead.test.ts`: parsing, the old `vault` no longer special, both email languages, the `gta6` line, others unchanged.
+- `docs/develop/SPRINTS.md`: Batch 09 is SUPERSEDED, the state added to the legend. Report
+  `docs/develop/reports/sprint-02-batch-13.md`. Decisions in `docs/develop/DECISIONS.md`.
+- Cloudflare's allowance checked against the docs: the panel's 3,000 a month on Workers Paid is right, then $0.35 per
+  1,000. The limit the wave can hit is the daily quota, whose number is not published (report, with the URLs).
+
+Copy for the human's review (the agent's text on his facts, no date, no income promises; full text in the report):
+- Confirmation, es, subject «Tienes plaza de fundador»: «Ya estás en la lista de espera de la formación, así que tienes
+  plaza de fundador: 97 € en vez de 197 €, IVA incluido.» «Te voy a escribir a este correo cuando abra.» «Y aquí tienes la
+  página de la formación: https://juniorroadmap.com» + reply footer.
+- Confirmation, en, subject «You have a founder's place»: «You're on the training's waitlist, so you have a founder's
+  place: €97 instead of €197, VAT included.» «I'll write to you at this address when it opens.» «And here is the
+  training's page: https://juniorroadmap.com» + reply footer.
+- Guide email, `gta6` only, after the guide link: «Y si quieres plaza de fundador en la formación (97 € en vez de 197 €,
+  IVA incluido), apúntate a la lista de espera: https://juniorroadmap.com/#lista»
+
+Files changed:
+- `api/src/lead.ts`, `api/src/index.ts`, `api/src/lead.test.ts`, `api/schema.sql`, `api/wrangler.jsonc`,
+  `api/worker-configuration.d.ts`, `api/migrations/0002_waitlist_rename.sql` (new)
+- `docs/develop/reports/sprint-02-batch-13.md` (new), `docs/develop/SPRINTS.md`, `docs/develop/DECISIONS.md`,
+  `docs/develop/AGENT_PROGRESS.md`
+
+Verification (evidence in `logs/evidence/sprint-02-batch-13/`, git-ignored; the rows are in the report):
+- `node --test "api/**/*.test.ts"`: pass, 14/14.
+- `npx tsc -p api`: pass.
+- `npm run check`: pass, 0 errors, 0 warnings, 13 hints (legacy).
+- `npm run build`: pass, 9 pages, sitemap written.
+- `npx wrangler@4 deploy --dry-run --config api/wrangler.jsonc`: pass.
+- Local D1, pre-batch schema with a seeded person, then the migration: pass, date kept; a second run fails and changes nothing.
+- Local Worker (`--port 8803`, temporary `--persist-to`): `waitlist: true` 200 `sent:true`, date set, email in the requested
+  language; repeated 200 `sent:false`, same date; `lang: "fr"` 400; `Access-Control-Allow-Origin` on `OPTIONS` and `POST` for both
+  origins, none for `https://evil.example`; plain `/lead` sends the guide, and only `gta6`'s carries the link: pass.
+- Failed send: 200 `sent:false`, date set, no second try: pass.
+- Both deploy orders, with the real old code: old Worker on the renamed column keeps every path in use; new Worker on the
+  old column answers `waitlist: true` with 500 and stores nothing: pass, migration first confirmed.
+- Live before the deploy, read only: `OPTIONS /lead` with the juniorroadmap origin 204 without the header.
+- Live after the deploy (`OPTIONS` with the header, `/lead` without Turnstile 403): not-run, human gate.
+- Real sign-up from juniorroadmap.com: not-run, waits for the deploy and for that site.
+- `npm ci`: not-run (no dependency changed, not on this batch's list). Playwright: not-run (Worker batch, no UI).
+
+Blockers:
+- The human runs the migration and the redeploy (steps in the report), adds the Turnstile hostname, then the live checks.
+  Minimum decision: run those steps; the form goes live only after them.
+
+Noticed, not this batch:
+- **`GET /posts` answers `200 []`, live and locally, so «The latest cut» is hidden on the site.** Root cause of the long-open
+  empty list: Substack's archive JSON now answers `{"posts":[…],"nextCursor":…}` and `toPosts` only accepts an array (local
+  log `posts_upstream { status: 200, raw: 'object', mapped: 0 }`). The fix is a line in `toPosts` plus a test. It is left out
+  because it is not in this batch; planned before the redeploy, the same deploy would carry it.
+- `lang` is not stored and Email Service is transactional only («Can I use Email Service for marketing emails? No.», FAQ):
+  the future "it's open" email to the list needs its own sending tool and will not know each person's language.
+- Batch 08 still lacks a real «Let's talk» message, and Batch 03 its go-ahead (from the previous entry).
+
+Next:
+- The human's steps in the report; then `juniorroadmap` S01-B04 can consume the contract as written.
+- `/cdev` → Sprint 02 / Batch 14.
+
 ## 2026-11-06 — Plan: Batches 13–16 for the training launch (SYS-03)
 
 Status: DONE (planning only; no code)
