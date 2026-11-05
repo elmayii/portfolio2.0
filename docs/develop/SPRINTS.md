@@ -585,6 +585,44 @@ Acceptance:
 
 Gates: merging and pushing `main` are the human's.
 
+### Batch 17 — Production fixes before the next deploy: open redirect, `/posts`, 404 status, privacy
+
+Status: READY
+
+System Reference: SYS-03-B05 (same push of `main`) and SYS-03-B02 (same Worker deploy). Found by juniorroadmap S01-B01 and
+this repo's Batch 13; each checked live by the orchestrator on 2026-11-06.
+
+Why, with the live evidence:
+- **Open redirect:** `https://srperera.com/es//example.com` → 301 `Location: //example.com`, off the site. Cause:
+  `path.slice(3)` in `functions/_middleware.ts`.
+- **«The latest cut» is hidden:** `GET https://api.srperera.com/posts` → `200 []` although Substack has 2 posts. Substack's
+  archive now answers `{ "posts": [...], "nextCursor": ... }` and `toPosts` only accepts arrays.
+- **Spanish 404 says `404 OK`:** `withLang` copies the original `statusText`.
+- **The privacy policy omits Google Fonts,** which `Layout.astro` loads from Google, so the visitor's IP reaches them.
+
+Tasks:
+- `functions/_middleware.ts`: repeated leading slashes collapse, so `/es//example.com` → `/example.com`; `withLang` stops
+  copying `statusText`. `../juniorroadmap/functions/_middleware.ts` already has both: read it, same fix.
+- `api/src/lead.ts`: `toPosts` accepts `{ posts: [...] }` as well as a bare array; test in `api/src/lead.test.ts` with both
+  shapes and with an unknown one (→ `[]`). The response of `GET /posts` keeps its contract (`sb-01-01`).
+- `ui.privacy` in `src/data/site.ts` and `site.es.ts`: one sentence on Google Fonts, like juniorroadmap's, and the date.
+- `docs/develop/reports/sprint-02-batch-13.md`: the human's commands run from the tip of the chain, so this Worker fix goes
+  in the same deploy; add the live check of `/posts`.
+
+Acceptance:
+- `node --test "api/**/*.test.ts"`, `npx tsc -p api`, `npm run check`, `npm run build` and
+  `npx wrangler@4 deploy --dry-run --config api/wrangler.jsonc`: green.
+- `npx wrangler@4 pages dev dist`, with `curl`: `/es//example.com` → 301 `Location: /example.com`;
+  `/es///example.com/x?y=1` stays on the site; `/es/privacy/` → `/privacy/` and `/es` → `/` as before; a Spanish 404 answers
+  `404 Not Found` with the Spanish page.
+- Local Worker (`npx wrangler@4 dev --local --port 8803`): `GET /posts` returns Substack's real posts with the contract's
+  fields. Playwright at 1280×800 and 375×812: «The latest cut» visible with them, the API routed to the local Worker.
+- The privacy page shows the sentence in both languages. Evidence in `logs/evidence/02-17/`.
+- After the human's deploy and push: `https://srperera.com/es//example.com` stays on the site and
+  `https://api.srperera.com/posts` is not empty. Until then `not-run`.
+
+Gates: merging, pushing `main` and `wrangler deploy` are the human's.
+
 ## PROPOSAL — Next phase drafts (not active)
 
 - Hero photo weight: `HeroImage.jpg` is 1706×2560 / 390KB, shown at ≤420×525 CSS px; a ~840px
