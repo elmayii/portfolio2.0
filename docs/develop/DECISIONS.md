@@ -2,6 +2,14 @@
 
 > Append decisions as they are made. Format: date — decision — rationale.
 
+- 2026-11-06 — **The training lives on juniorroadmap.com, linked directly from here** (SYS-03; Notion «El plan» §4,
+  decided by Mario on 2026-11-05). It replaces «own subdomain» and «nothing for now» of 2026-11-04. The waitlist
+  (founder place: 97 € instead of 197 €, VAT included) is the Worker's `POST /lead` with `waitlist: true`, which replaces
+  the unused `vault` flag. Assumptions, the recommended option of each batch as Mario asked («asumiendo la opción
+  recomendada por cada batch»): rename `people.vault_waitlist_at` to `waitlist_at`; both origins allowed by CORS on
+  every route; the same Turnstile widget with a second hostname; only `gta6`'s guide email carries the waitlist link,
+  because the training is revealed in Level 3; asking for a guide does not join the list. The link on the home is a card
+  under the hero plus a nav item, not a redirect. Contracts: workspace `sb-03-02` and `sb-03-03`.
 - 2026-11-04 — **No Vault; privacy policy before publishing** (Batch 12, Mario): the Vault is neither
   mentioned nor exists (home card, nav link, `/welcome` offer, `/vault/join` and their copy removed;
   `pricing`, `packs`, `checkout` gone). The paid product is a training (Drive

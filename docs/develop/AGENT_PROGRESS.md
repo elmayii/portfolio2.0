@@ -3,6 +3,30 @@
 > Handoff log. One entry per meaningful step, **newest first** (the ordering is declared in the
 > protocol; never mix orderings). Do not exaggerate progress.
 
+## 2026-11-06 — Plan: Batches 13–16 for the training launch (SYS-03)
+
+Status: DONE (planning only; no code)
+
+Completed:
+- Sprint 02 gets Batch 13 (waitlist on `POST /lead`, SYS-03-B02), Batch 14 (`/r/rol`, SYS-03-B03), Batch 15 (direct link to
+  juniorroadmap.com, SYS-03-B05) and Batch 16 (`/r/gta6`, SYS-03-B03, blocked on the human's guide).
+- Decisions in `docs/develop/DECISIONS.md`. Contracts: workspace `workspace/contracts/sb-03-02.md` and `sb-03-03.md`.
+- Noticed, left for Batch 13: Batch 09 is still BLOCKED here although its Vault waitlist was dropped on 2026-11-04.
+- Noticed, left to the human: Batch 08 still lacks a real «Let's talk» message, and Batch 03 (legacy cleanup) its go-ahead.
+
+Files changed:
+- `docs/develop/SPRINTS.md`, `docs/develop/DECISIONS.md`, `docs/develop/AGENT_PROGRESS.md`
+
+Verification:
+- Workspace `scripts/verify-monorepo-bootstrap.ps1`: pass.
+- `npm run check`, `npm run build`: not-run (no code changed).
+
+Blockers:
+- None for Batches 13 and 14. Batch 15 waits for juniorroadmap S01-B04's report; Batch 16 for the Level 3 guide.
+
+Next:
+- `/cdev` → Sprint 02 / Batch 13.
+
 ## 2026-11-04 — Sprint 02 / Batch 06 — Published on srperera.com
 
 Status: DONE (Mario: "Hazle push ya")

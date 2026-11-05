@@ -77,6 +77,8 @@ Acceptance:
 
 Status: ACTIVE
 
+Since 2026-11-06 this sprint also carries the batches of the training launch (Batches 13–16, workspace SYS-03).
+
 Goal: close the README "Before launch" list. Every batch below waits on a human input; each
 names the minimum decision that unblocks it. Stripe checkout and PostHog are ABSENT in
 PRODUCT.md and stay open questions until their inputs exist.
@@ -463,6 +465,125 @@ Acceptance:
 - `npm run check`, `npm run build` green; no "vault" in `dist/**/*.html`; `/vault/join/` → 404.
 - `wrangler pages dev`: `/`, `/welcome/`, `/privacy/` in the browser's language; Playwright 375px
   without overflow.
+
+### Batch 13 — `POST /lead` waitlist for the training (founder place)
+
+Status: READY
+
+System Reference: SYS-03-B02 (workspace `docs/develop/SPRINTS.md`). Contract: workspace
+`workspace/contracts/sb-03-02.md`.
+
+Why: the training's waitlist opens on juniorroadmap.com on 2026-11-16 (97 € instead of 197 €, VAT included,
+for every email on the list; Notion «El plan» §4). The Vault is gone (DECISIONS 2026-11-04), so its unused
+`vault` flag and `vault_waitlist_at` column become the one waitlist. Runs on `api/`; the site does not change.
+
+Tasks:
+- `api/src/lead.ts`: `waitlist` (boolean) replaces `vault` in `Lead` and `parseLead`; optional `lang`
+  (`es` | `en`, default `es`, anything else → `invalid_body`); `waitlistEmail(lang)` replaces `vaultEmail()`,
+  with the content the contract lists; `guideEmail('gta6')` adds the founder-place line with
+  `https://juniorroadmap.com/#lista`, every other keyword unchanged.
+- `api/src/index.ts`: SQL on `people.waitlist_at`; both origins of the contract allowed, `Vary: Origin` kept;
+  header comment updated.
+- `api/schema.sql` and `api/migrations/0002_waitlist_rename.sql`
+  (`ALTER TABLE people RENAME COLUMN vault_waitlist_at TO waitlist_at;`).
+- `api/wrangler.jsonc`: `TURNSTILE_HOSTNAMES` = `srperera.com,juniorroadmap.com`.
+- `api/src/lead.test.ts`: parsing (`waitlist`, `lang`, the old `vault` no longer special), both email languages,
+  the `gta6` line, another keyword unchanged.
+- This file: set Batch 09's status to superseded (its Vault waitlist was dropped on 2026-11-04; this batch
+  replaces it).
+- Report `docs/develop/reports/sprint-02-batch-13.md`, what juniorroadmap S01-B04 and comunity_panel wait for:
+  the exact request and responses, the local evidence, the human's deploy steps in order, and Cloudflare Email
+  Service's monthly allowance (the panel's `email` card says 3,000 on Workers Paid): check it against the docs
+  and say what happens past it, because the wave can reach it. No secrets.
+
+Acceptance:
+- `node --test "api/**/*.test.ts"`, `npx tsc -p api`, `npm run check`, `npm run build` and
+  `npx wrangler@4 deploy --dry-run --config api/wrangler.jsonc`: green.
+- Local Worker (`npx wrangler@4 dev --local`; local D1 with the pre-batch schema, then the migration):
+  - `waitlist: true` → 200 `sent: true`, `waitlist_at` set, simulated email in the requested language;
+  - the same email again → 200 `sent: false`, same date;
+  - `lang: "fr"` → 400 `invalid_body`;
+  - `Origin: https://juniorroadmap.com` and `https://srperera.com` get `Access-Control-Allow-Origin` on `OPTIONS`
+    and `POST`; `https://evil.example` gets none;
+  - a plain `/lead` with `keyword` still sends the guide email; `gta6`'s carries the waitlist link.
+- After the human's steps (migration on the remote D1, then `npx wrangler@4 deploy`): live `OPTIONS` with the
+  juniorroadmap.com origin → 204 with the header; `/lead` without Turnstile → 403. Until then `not-run`.
+
+Gates: the remote D1 and the deploy are the human's (the permission system blocks `wrangler deploy` for the
+agent anyway). Prepare the exact commands; never run them.
+
+### Batch 14 — `/r/rol` on the site
+
+Status: READY
+
+System Reference: SYS-03-B03. Contract: workspace `workspace/contracts/sb-03-03.md`.
+
+Why: `rol` is the active keyword and has its Substack link in the panel, but `https://srperera.com/r/rol`
+answers 404 (checked 2026-11-06), so a guide email for it would land nowhere. The panel's library flags it too.
+
+Tasks:
+- `public/_redirects`: one line `/r/rol <guideUrl> 302`, above the generic rules, with the value of the contract's
+  table. It is the panel's value, read with `GET http://127.0.0.1:4400/api/library` (read only); if they differ,
+  the panel wins and the difference goes in the handoff.
+
+Acceptance:
+- `npm run check` and `npm run build`: green.
+- `npx wrangler@4 pages dev dist`: `/r/rol` → 302 with `Location` equal to the panel's `guideUrl`, query string
+  included; a keyword without a line still gets the 404 «Este post no existe».
+- `GET http://127.0.0.1:4400/api/library` with this branch checked out: `guides.counts.web` = 0.
+- After the human's push of `main`: `https://srperera.com/r/rol` → 302. Until then `not-run`.
+
+Gates: merging and pushing `main` are the human's. One push can carry Batches 14 and 15 together.
+
+### Batch 15 — Direct link from srperera.com to juniorroadmap.com
+
+Status: READY
+
+System Reference: SYS-03-B05.
+
+Wait-for: `../juniorroadmap/docs/develop/reports/sprint-01-batch-04.md` (final routes and anchors). If it does not
+exist yet, return `WAITING`; never guess the destination.
+
+Why: Notion «El plan» §4, decided 2026-11-05: srperera.com goes straight to juniorroadmap.com, junior or senior;
+SaaS Killing World stays as the personal brand here. Replaces «own subdomain» and «nothing for now» of
+DECISIONS 2026-11-04. `learn.srperera.com` needs no work: it never existed (NXDOMAIN, no references).
+
+Tasks:
+- A card under the hero, where the Vault card was, and a nav link, both to `https://juniorroadmap.com`, in
+  `src/pages/index.astro` and `src/pages/es/index.astro`. Copy in `src/data/site.ts` and `site.es.ts`: the training's
+  title and one line, no prices (they live on the destination), no income promises.
+- `README.md`, `AGENTS.md` and `docs/develop/PRODUCT.md`: the training lives on juniorroadmap.com, not on a subdomain.
+- List the copy in the handoff for the human's review.
+
+Acceptance:
+- `npm run check` and `npm run build`: green.
+- `npx wrangler@4 pages dev dist`, Playwright at 1280×800 and 375×812 in both languages: card visible, `href` correct,
+  no overflow, no new console errors. The nav link is reachable where the nav is shown. Evidence in `logs/evidence/02-15/`.
+- After the human's push of `main`, and not before `https://juniorroadmap.com/` answers 200: the link live.
+- Debt of SYS-01-B02 closed there, by the human with the real Turnstile: a real subscribe submit (200 and a `people`
+  row with `source=web`) and a real «Let's talk» reaching the inbox. Until then `not-run`.
+
+Gates: merging and pushing `main` are the human's.
+
+### Batch 16 — `/r/gta6` on the site
+
+Status: BLOCKED — waits for the Level 3 guide: the human publishes the Substack post and gives the link (Notion: for
+2026-11-16).
+
+System Reference: SYS-03-B03. Contract: workspace `workspace/contracts/sb-03-03.md`.
+
+Wait-for: `../comunity_panel/docs/develop/reports/s07-b09-gta6.md`, with the `guideUrl`.
+
+Tasks:
+- `public/_redirects`: `/r/gta6 <guideUrl> 302`, the value read from the panel.
+
+Acceptance:
+- `npm run check` and `npm run build`: green.
+- `npx wrangler@4 pages dev dist`: `/r/gta6` → 302 to the panel's `guideUrl`.
+- `GET http://127.0.0.1:4400/api/library`: `guides.counts.web` = 0.
+- After the human's push of `main`: `https://srperera.com/r/gta6` → 302, before the real comment test of 2026-11-16.
+
+Gates: merging and pushing `main` are the human's.
 
 ## PROPOSAL — Next phase drafts (not active)
 
