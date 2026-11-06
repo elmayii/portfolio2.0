@@ -537,7 +537,7 @@ Gates: merging and pushing `main` are the human's. One push can carry Batches 14
 
 ### Batch 15 — Direct link from srperera.com to juniorroadmap.com
 
-Status: READY
+Status: BLOCKED — all ungated work done (2026-11-06, branch `cdev/sprint-02-batch-15`); waits for `https://juniorroadmap.com/` answering 200 and the human's push of `main`, then the live checks
 
 System Reference: SYS-03-B05.
 
@@ -628,9 +628,9 @@ Gates: merging, pushing `main` and `wrangler deploy` are the human's.
 - Subscribe form hardening (found by juniorroadmap S01-B04, fixed there, not here): `SubscribeForm.astro` treats any 200 as success, even a non-JSON one, and without JavaScript it submits the email by `GET`, in the URL. Small; needs the human's go-ahead.
 - Hero photo weight: `HeroImage.jpg` is 1706×2560 / 390KB, shown at ≤420×525 CSS px; a ~840px
   wide derivative (or `astro:assets` `<Picture>`) would cut most of the desktop LCP bytes.
-- Phone navigation: at phone widths the header shows only the brand and Subscribe; Read /
-  Builds / Vault / Work with me are unreachable except by scrolling. Decide whether that is
-  intended.
+- Phone navigation: at phone widths the header shows only the brand, the language switch and
+  Subscribe; Read / Projects / Training / Work with me are unreachable except by scrolling (the
+  training has its card under the hero). Decide whether that is intended.
 - Reuse the face avatar in "Work with me" and as a signature on `/welcome`, `/r/playbook` and
   the footer (raised at the hero change, not approved).
 - OG image: still `mario-portrait-bw.jpg`; a 1200×630 asset is needed to change it.

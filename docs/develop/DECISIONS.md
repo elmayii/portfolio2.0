@@ -2,6 +2,15 @@
 
 > Append decisions as they are made. Format: date — decision — rationale.
 
+- 2026-11-06 — Link to the training, details the plan leaves open (agent, reversible; Sprint 02 / Batch 15): the destination is
+  `https://juniorroadmap.com/`, as the report of juniorroadmap S01-B04 writes it, in one value, `site.trainingUrl`, which the Spanish
+  copy inherits. The card is Batch 12's `VaultCard`, same layout and same place, as `TrainingCard.astro`; it has no anchor because the
+  nav link goes straight to the destination, so `#vault` stays gone. Both links open in the same tab, like the project cards. The nav
+  link sits where the Vault one was and hides on phones like its siblings: there the card is the way (PROPOSAL «Phone navigation»
+  stays open). Copy: eyebrow and title are juniorroadmap's word for word; the line is «da igual si eres junior o senior» (Notion «El
+  plan» §4) plus the first half of juniorroadmap's description, without its price; the button and the nav label are the agent's, for the
+  human's review. The extra nav item makes the header take two rows at more tablet widths (of those sampled, 850 and 900 px in English,
+  900 and 960 px in Spanish; it already did at 761–800 and 761–850), with no overflow: accepted, no new breakpoint for it.
 - 2026-11-06 — Production fixes, details the plan leaves open (agent, reversible; Sprint 02 / Batch 17): the middleware's check
   is `functions/_middleware.test.ts`, which runs the real `onRequest` on Node's own `Request` and `Response`, so nothing is
   extracted and nothing is installed. It sits next to the code, not in `api/` (its own TypeScript project), so the test command

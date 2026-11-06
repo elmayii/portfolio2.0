@@ -3,6 +3,81 @@
 > Handoff log. One entry per meaningful step, **newest first** (the ordering is declared in the
 > protocol; never mix orderings). Do not exaggerate progress.
 
+## 2026-11-06 — Sprint 02 / Batch 15 — Direct link from srperera.com to juniorroadmap.com (SYS-03-B05)
+
+Status: BLOCKED — human gate: the push of `main`, not before `https://juniorroadmap.com/` answers 200 (branch
+`cdev/sprint-02-batch-15`, cut from `cdev/sprint-02-batch-17` @ `cd4cd50`). Every local acceptance check passes; only the live checks
+are left.
+
+Completed:
+- Wait-for read: `../juniorroadmap/docs/develop/reports/sprint-01-batch-04.md`. Destination `https://juniorroadmap.com/`, one URL, no `/es/`.
+- `src/components/site/TrainingCard.astro` (new): Batch 12's `VaultCard`, same layout and same place, first in `<main>`, under the hero.
+- Header link, where the Vault one was, on every page with the header; hidden on phones like its siblings, so there the card is the way.
+- `site.trainingUrl` (one value, the Spanish copy inherits it), `ui.training` and `ui.header.training` in `src/data/site.ts` and `site.es.ts`.
+- `README.md`, `AGENTS.md`, `docs/develop/PRODUCT.md` (its Vault rows too) and a comment in `welcome.astro`: the training lives on
+  juniorroadmap.com, not on a subdomain. `learn.srperera.com` needs nothing: no reference in `src`, `public`, `functions`, `api/src`, README or AGENTS.
+
+The copy, for Mario's review (no price, no income promise, no «Vault»):
+
+| Where | English | Español | From |
+|---|---|---|---|
+| Eyebrow | A training by Mario Perera | La formación de Mario Perera | juniorroadmap, word for word |
+| Title | Discover your role of the future | Descubre tu rol del futuro | juniorroadmap, word for word; the name is still an assumption (Notion «El plan» §9.5) |
+| Line | Junior or senior, it doesn't matter: it isn't an AI course, it's learning to use AI on a foundation of knowledge. | Da igual si eres junior o senior: no es un curso de IA, es aprender a utilizarla con una base de conocimiento. | «da igual si eres junior o senior» (Notion §4) plus the first half of juniorroadmap's description |
+| Button | See the training → | Ver la formación → | The agent's |
+| Header | Training | Formación | The agent's |
+
+The English of juniorroadmap, and so of this card, is a translation nobody has reviewed. Changing any line is one edit in each of the two files.
+
+Files changed:
+- `src/components/site/TrainingCard.astro` (new), `src/components/site/SiteHeader.astro`, `src/data/site.ts`, `src/data/site.es.ts`,
+  `src/pages/index.astro`, `src/pages/welcome.astro`
+- `README.md`, `AGENTS.md`, `docs/develop/PRODUCT.md`, `docs/develop/SPRINTS.md`, `docs/develop/DECISIONS.md`, `docs/develop/AGENT_PROGRESS.md`
+
+Verification (evidence in `logs/evidence/02-15/`, git-ignored):
+- `npm run check`: pass, 0 errors, 0 warnings, 13 hints (legacy); 53 files.
+- `node --test "api/**/*.test.ts" "functions/**/*.test.ts"`: pass, 18/18.
+- `npm run build`: pass, 9 pages, sitemap written.
+- `dist/` (`dist-checks.txt`): the home has 2 links to the destination (card and header), every other page with the header 1; the URL has only
+  that form; no «vault» in its HTML, JS or XML: pass.
+- `npx wrangler@4 pages dev dist --port 8802`, with `curl` (`curl.txt`): `Accept-Language: es-ES` and `lang=es` get the Spanish card and link;
+  `en-US`, `fr` and `lang=en` the English ones; `/welcome/`, `/privacy/`, `/guia/rol` and a 404 carry the link; `/r/rol` 302, `/r/playbook` 301,
+  `/es/privacy/` 301 and `/es//example.com` 301 on the site, as before: pass.
+- Playwright at 1280×800 and 375×812 in both languages (`home-*.png`, `top-*.png`, `card-*.png`, `snapshot-*.yml`): the card visible right under
+  the hero, its text equal to `site.ts` / `site.es.ts`, `href` correct, overflow 0, the button inside the viewport. Clicking the card lands on
+  `https://juniorroadmap.com/`, and so does the header link at 1280; at 375 that link is hidden like its siblings. **The destination was
+  stubbed in the browser:** the domain does not resolve yet, so this proves where the click goes, not what it finds: pass.
+- `/welcome/`, `/privacy/`, `/guia/rol` and a 404 in both languages: link visible at 1280, hidden at 375, overflow 0: pass (`header-widths.txt`).
+- Header from 320 to 1440 px, with and without the link, in both languages: overflow 0 at every width: pass. Two rows at more tablet widths, a
+  side effect recorded in DECISIONS (`header-widths.txt`, `tablet-*.png`).
+- Console, 4 combinations: only Turnstile's `110200`, its 400s and its `postMessage` warnings, because the production key does not allow
+  `127.0.0.1` (`console-home-es-375.txt`); with `/posts` not answered locally, also its CORS line, because the Worker allows only the real
+  origins. This batch adds no script: pass, no new errors.
+- `https://juniorroadmap.com/` answering 200, the link live on srperera.com: not-run, human gates. Today: `curl: (6) Could not resolve host`.
+- Debt of SYS-01-B02, a real subscribe submit and a real «Let's talk» with the real Turnstile: not-run, the human's after the push.
+- `npm ci`: not-run (no dependency changed). `npx tsc -p api`, Worker dry run: not-run (not on this batch's list, `api/` untouched).
+
+Blockers (the commands are ready; each one is the human's):
+1. The domain. `https://juniorroadmap.com/` does not resolve: it comes from the human's steps in juniorroadmap's reports S01-B04 and S01-B03, the
+   Worker first. Publishing this branch before that puts a dead link under the hero. Check: `curl -sI https://juniorroadmap.com/ | head -1` → 200.
+2. The push. Minimum decision: the OK, with step 1 done. `main` and the line fast-forward to this branch, which carries Batches 13 to 15 and 17:
+   `git checkout feat/saas-killing-world-alt2 && git merge --ff-only cdev/sprint-02-batch-15 && git push origin feat/saas-killing-world-alt2`
+   `git checkout main && git merge --ff-only cdev/sprint-02-batch-15 && git push origin main`
+   If Batch 17's fixes cannot wait for the domain, its own commands go first (its tip has no link) and these later: both are fast-forwards.
+3. Then the live checks, no secrets, an agent can run them, and the SYS-01-B02 debt, which is the human's:
+   ```bash
+   curl -s -H 'Accept-Language: en' https://srperera.com/ | grep -o 'href="https://juniorroadmap.com/"' | wc -l   # 2
+   curl -s -H 'Accept-Language: es' https://srperera.com/ | grep -o 'Descubre tu rol del futuro'                  # the Spanish title
+   ```
+   A real subscribe (200 and a `people` row with `source=web`) and a real «Let's talk» reaching the inbox.
+
+Noticed, not this batch:
+- At 320 and 360 px the phone header already takes two rows, with or without this link, which is hidden there. 360 px is a common Android width.
+- `docs/develop/AGENT_EXECUTION_PROTOCOL.md` rule 5 still lists `#vault`, gone since Batch 12.
+
+Next:
+- Batch 16 waits for the Level 3 guide's link.
+
 ## 2026-11-06 — Sprint 02 / Batch 17 — Production fixes before the next deploy (SYS-03-B05, SYS-03-B02)
 
 Status: BLOCKED — human gates: the push of `main` and the Worker deploy (branch `cdev/sprint-02-batch-17`, cut from

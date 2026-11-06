@@ -18,6 +18,8 @@ export const site = {
   substackUrl: import.meta.env.PUBLIC_SUBSTACK_URL || 'https://srperera.substack.com',
   // srperera-api Worker (workspace contract sb-01-01): POST /lead, GET /posts.
   apiUrl: 'https://api.srperera.com',
+  // The training's page (juniorroadmap S01-B04 report): one URL, its language comes from the browser, no /es/.
+  trainingUrl: 'https://juniorroadmap.com/',
   // Turnstile widget for srperera.com (public). PUBLIC_TURNSTILE_SITE_KEY overrides it, e.g. with Cloudflare's
   // always-pass test key 1x00000000000000000000AA for a local preview (the real key only works on srperera.com).
   turnstileSiteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAFnzmA4SBYec9Uqi',
@@ -150,6 +152,7 @@ export const ui = {
     nav: 'Main',
     read: 'Read',
     builds: 'Projects',
+    training: 'Training',
     work: 'Work with me',
     subscribe: 'Subscribe',
     switch: 'ES', // link to the same page in the other language
@@ -195,6 +198,13 @@ export const ui = {
     lede: 'I teach you to work with AI and to build systems, services and products with it from the start.',
     readers: 'readers · free, no spam',
     photoAlt: 'Mario Perera presenting in front of a screen',
+  },
+  // The card under the hero (Batch 15). Eyebrow and title are juniorroadmap's own; no prices: they live on the destination.
+  training: {
+    eyebrow: 'A training by Mario Perera',
+    title: 'Discover your role of the future',
+    text: "Junior or senior, it doesn't matter: it isn't an AI course, it's learning to use AI on a foundation of knowledge.",
+    cta: 'See the training',
   },
   guides: { title: 'How the free guides work', step: 'STEP' },
   series: {

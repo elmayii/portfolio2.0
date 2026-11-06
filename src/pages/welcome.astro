@@ -4,7 +4,7 @@ import SiteHeader from '../components/site/SiteHeader.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
 import { copy, langOf } from '../data/i18n';
 // Also built as /es/welcome (src/pages/es/welcome.astro), served at /welcome to Spanish browsers.
-// Only the confirmation: the Vault offer was removed (2026-11-04, no Vault; the training will live on its own subdomain).
+// Only the confirmation: the Vault offer was removed (2026-11-04, no Vault; the training lives on juniorroadmap.com).
 const { site, ui } = copy(langOf(Astro.currentLocale));
 const t = ui.welcome;
 ---

@@ -9,7 +9,7 @@ interface Props {
 const { home = false, lang = langOf(Astro.currentLocale) } = Astro.props;
 const root = '/';
 const base = home ? '' : root;
-const { header: t } = copy(lang).ui;
+const { site, ui: { header: t } } = copy(lang);
 const twin = hasTwin(Astro.url.pathname);
 const other = lang === 'es' ? 'en' : 'es';
 ---
@@ -24,6 +24,7 @@ const other = lang === 'es' ? 'en' : 'es';
     <nav aria-label={t.nav}>
       <a class="navlink" href={`${base}#read`}>{t.read}</a>
       <a class="navlink" href={`${base}#built`}>{t.builds}</a>
+      <a class="navlink" href={site.trainingUrl}>{t.training}</a>
       <a class="navlink strong" href={`${base}#work`}>{t.work}</a>
       {
         twin && (

@@ -16,7 +16,7 @@ npm run preview    # serve dist/ locally
 
 | Route | What it is |
 | --- | --- |
-| `/` | Home: hero, «The latest cut» (from `GET /posts`), current projects, about, «Let's talk» (form → `POST /contact`, emailed to `hello@srperera.com`) |
+| `/` | Home: hero, the training card (→ `https://juniorroadmap.com/`), «The latest cut» (from `GET /posts`), current projects, about, «Let's talk» (form → `POST /contact`, emailed to `hello@srperera.com`) |
 | `/welcome` | Shown after the email form: confirmation and the Substack link (noindex) |
 | `/privacy` | Privacy policy (GDPR): who, what is collected, processors, rights. Linked from the footer and every subscribe form |
 | Language | One URL per page. `/`, `/welcome` and `/privacy` come in English and Spanish at the same address: `functions/_middleware.ts` (a Pages Function, language only) serves the Spanish build (`dist/es/…`, copy from `src/data/site.es.ts`) when the `lang` cookie is `es`, or, without a cookie, when the browser's first `Accept-Language` entry is Spanish; any other language gets English. The header `ES`/`EN` switch sets the cookie (1 year) and reloads. Old `/es/…` links answer 301 to the unprefixed URL and set `lang=es` |
@@ -24,7 +24,7 @@ npm run preview    # serve dist/ locally
 | `/r/<palabra>` | Redirect to the guide's Substack post: one line per guide in `public/_redirects` (`/r/playbook` → `/`, 301) |
 | any other path | HTTP 404: "Página no encontrada" for a Spanish visitor (the middleware serves `dist/es/404/`), "Page not found" otherwise, "Este post no existe" under `/r/` |
 
-There is no Vault (removed 2026-11-04): the paid product is a training that will live on its own subdomain, reached from srperera.com once it exists.
+There is no Vault (removed 2026-11-04): the paid product is a training that lives on its own site, `https://juniorroadmap.com/` (its own repo), linked from the home card and the header (`site.trainingUrl`).
 
 Copy, links and prices live in `src/data/site.ts`; the Spanish copy in `src/data/site.es.ts` (same shape). Components are in `src/components/site/`.
 
@@ -46,7 +46,7 @@ Copy, links and prices live in `src/data/site.ts`; the Spanish copy in `src/data
 - [x] Vault removed (2026-11-04); its D1 migration and welcome email are dropped
 - [x] Privacy policy at `/privacy`
 - [ ] Legal notice (LSSI): needs Mario's NIF and address
-- [ ] Training on its own subdomain, linked from srperera.com when it exists
+- [ ] Training linked from srperera.com: the card and the header link are built (Batch 15); publish only once `https://juniorroadmap.com/` answers 200
 - [ ] PostHog with UTM capture and the event list from the plan
 - [x] Spanish version by browser language (same URL, Pages Function; Mario reviews the Spanish copy on the preview before publishing)
 

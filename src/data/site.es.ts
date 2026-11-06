@@ -110,6 +110,7 @@ export const ui: typeof en.ui = {
     nav: 'Principal',
     read: 'Leer',
     builds: 'Proyectos',
+    training: 'Formación',
     work: 'Trabaja conmigo',
     subscribe: 'Suscríbete',
     switch: 'EN',
@@ -155,6 +156,12 @@ export const ui: typeof en.ui = {
     lede: 'Te enseño a trabajar con la IA y a construir con ella sistemas, servicios y productos desde el inicio.',
     readers: 'lectores · gratis, sin spam',
     photoAlt: 'Mario Perera presentando delante de una pantalla',
+  },
+  training: {
+    eyebrow: 'La formación de Mario Perera',
+    title: 'Descubre tu rol del futuro',
+    text: 'Da igual si eres junior o senior: no es un curso de IA, es aprender a utilizarla con una base de conocimiento.',
+    cta: 'Ver la formación',
   },
   guides: { title: 'Cómo funcionan las guías gratis', step: 'PASO' },
   series: {

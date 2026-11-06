@@ -7,7 +7,7 @@ This file guides any coding agent working in this repository. Read it before tou
 
 Static personal site of Mario Perera (sr_perera), built with Astro: the free SaaS-Killing World
 newsletter, free guides delivered by keyword and the "work with me" contact. No vault (removed 2026-11-04);
-the paid training will live on its own subdomain.
+the paid training lives on juniorroadmap.com (its own repo), linked from the home card and the header.
 
 **Role:** frontend — a static site with no backend of its own; external services (Substack,
 Google Sheets, later Stripe and PostHog) are reached by link only. Its hardest gate is not a

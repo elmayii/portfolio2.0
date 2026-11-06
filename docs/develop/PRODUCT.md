@@ -1,11 +1,11 @@
 # Product Summary — srperera.com · SaaS-Killing World
 
 What: Static personal site of Mario Perera (sr_perera), built with Astro: the free SaaS-Killing
-World newsletter, free guides delivered by keyword, the paid member vault offer and the "work
-with me" services for companies.
+World newsletter, free guides delivered by keyword, the link to the paid training on
+juniorroadmap.com and the "work with me" services for companies.
 
 Areas / modules:
-- Home (`/`): Hero + subscribe, Vault card (→ `/vault/join`, Batch 09), «The latest cut» (Worker `GET /posts`), current projects (Baskion · CDev · Compiss), about, «Let's talk» (`#work`, form in Batch 08), footer with social icons
+- Home (`/`): Hero + subscribe, training card (→ `https://juniorroadmap.com/`, Batch 15), «The latest cut» (Worker `GET /posts`), current projects (Baskion · CDev · Compiss), about, «Let's talk» (`#work`, form in Batch 08), footer with social icons
 - Subscribe flow (`POST api.srperera.com/lead`, Turnstile + consent) and `/welcome` (confirmation)
 - Free guides: `/guia/<palabra>` (Spanish form) and `/r/<palabra>` (redirect to the Substack post), both in `public/_redirects`
 - SEO head, sitemap, JSON-LD
@@ -36,7 +36,7 @@ ABSENT areas produce open questions, never batches — inventing them is forbidd
 | Spanish version | DEFINED | README "Spanish version by browser language"; DECISIONS 2026-10-27/28 | Spanish pages built (Sprint 02 / Batch 02), served at the same URL by browser language / `lang` cookie through `functions/_middleware.ts` (Batch 11, no public `/es/`); Spanish copy pending Mario's review on the preview (Batch 06). |
 | Capture API (`api/`, Worker `srperera-api`) | DEFINED | Contract `sb-01-01`, Batch 04 report | Deploys stay human-run |
 | Legacy React portfolio cleanup | PARTIAL — gated | README ("still in `src/components/` but no longer used") | Delete `*.tsx`, `Canvas/`, `hooks/`, `Welcome.astro`, `src/assets/`, `@astrojs/react`, React, framer-motion, react-icons, `tailwind.config.js`? Keep the old CV PDF? |
-| Stripe checkout (`/welcome` plans, vault card) | ABSENT | README one line | Payment Links or Checkout? The real URLs; is the intro price an automatic coupon? |
+| Stripe checkout | ABSENT — not on this site | The training is sold on juniorroadmap.com | Where it is charged is open (Notion «El plan» §9.3) |
 | PostHog analytics + UTM | ABSENT | README "event list from the plan" — the plan is not in the repo | The event list; project key; consent/cookie policy |
-| Vault (vault.srperera.com, AI connector) | ABSENT — hidden on the site | Copy only (`Vault.astro` kept, not rendered) | Out of this repo? (SYSTEM Sprint 02) |
+| Training (juniorroadmap.com) | DEFINED — here, only the link; the rest lives in the `juniorroadmap` repo | `site.trainingUrl`, `ui.training`, DECISIONS 2026-11-06 | The title is still an assumption («Descubre» or «Encuentra», Notion «El plan» §9.5) |
 | Design direction alt1 vs alt2 | ABSENT | Branches only | Which alternative wins, and when does it merge to `main`? |
