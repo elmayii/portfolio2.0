@@ -3,6 +3,46 @@
 > Handoff log. One entry per meaningful step, **newest first** (the ordering is declared in the
 > protocol; never mix orderings). Do not exaggerate progress.
 
+## 2026-11-06 — Sprint 02 / Batch 14 — `/r/rol` on the site (SYS-03-B03)
+
+Status: BLOCKED — human gate: the push of `main` (branch `cdev/sprint-02-batch-14`, on top of Batch 13's). Every local
+acceptance check passes; only the live check is left.
+
+Completed:
+- `public/_redirects`: `/r/rol <guideUrl> 302`, above the generic rules. The value is the panel's (`GET /api/library`,
+  read only) and equals the contract's table: no difference.
+
+Files changed:
+- `public/_redirects`, `docs/develop/SPRINTS.md`, `docs/develop/AGENT_PROGRESS.md`
+
+Verification (evidence in `logs/evidence/02-14/`, git-ignored: `check.txt`, `build.txt`, `pages-dev.txt`, `curl.txt`,
+`library-before.json`, `library-after.json`):
+- `npm run check`: pass, 0 errors, 0 warnings, 13 hints (legacy).
+- `npm run build`: pass, 9 pages, sitemap written; the line reaches `dist/_redirects`.
+- `npx wrangler@4 pages dev dist --port 8802` («Parsed 3 valid redirect rules»), with `curl`:
+  - `/r/rol` → 302, `Location` byte-equal to the panel's `guideUrl`, query string included; the same with
+    `Accept-Language: es`, with `Cookie: lang=es` and with `?x=1` on the request: pass.
+  - `/r/nope` → 404, body byte-identical to `dist/404.html`, with «Este post no existe» and the inline script that shows it
+    under `/r/`: pass, with a caveat: that switch runs in the browser, and `404.astro` was not touched.
+  - `/r/playbook` → 301 `/`, `/guia/rol` → 200, `/` → 200: pass, unchanged.
+- `GET http://127.0.0.1:4400/api/library` with this branch checked out: `guides.counts.web` 1 → key absent, which is 0
+  (`comunity_panel/lib/library/guides.ts` only tallies gaps that exist); `webMissing: false`, so the file was read; the flag
+  «La web no redirige /r/rol a este post.» on `BSK-REEL-20261020-02` is gone: pass.
+- The destination: `guideUrl` → 302 → `https://srperera.substack.com/p/como-evitar-el-rechazo-en-las-ofertas?…` → 200: pass.
+- Live `https://srperera.com/r/rol` → 302: not-run, human gate.
+- `npm ci`: not-run (no dependency changed, not on this batch's list). Playwright: not-run (one redirect line, no UI touched;
+  the evidence is `curl`, as the orchestrator set for this batch).
+
+Blockers:
+- The human pushes `main`, then the live check. Minimum decision: the OK for that push; it can carry Batches 14, 15 and 17.
+
+Noticed, not this batch:
+- `/r/rol/`, with a trailing slash, answers 404 locally, and so does the older `/r/playbook/`: the rule matches the exact path.
+  The guide emails and the contract use no slash, so nothing changes here.
+
+Next:
+- Batch 15 or 17, in the order of the workspace's waves; Batch 16 repeats this line when the Level 3 guide has its link.
+
 ## 2026-11-06 — Sprint 02 / Batch 13 — `POST /lead` waitlist for the training (SYS-03-B02)
 
 Status: BLOCKED — human gates: migration on the remote D1 and Worker redeploy (branch `cdev/sprint-02-batch-13`). All

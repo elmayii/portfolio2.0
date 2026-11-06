@@ -514,7 +514,7 @@ agent anyway). Prepare the exact commands; never run them.
 
 ### Batch 14 — `/r/rol` on the site
 
-Status: READY
+Status: BLOCKED — all ungated work done (2026-11-06, branch `cdev/sprint-02-batch-14`); waits for the human's push of `main`, then the live check
 
 System Reference: SYS-03-B03. Contract: workspace `workspace/contracts/sb-03-03.md`.
 

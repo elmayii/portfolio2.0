@@ -3,6 +3,7 @@
 # /r/<palabra> -> the guide's Substack post. The guide emails link here (api/src/lead.ts). Add one line
 # per guide when it is published, before the generic rules below, e.g.:
 # /r/ejemplo https://srperera.substack.com/p/ejemplo 302
+/r/rol https://substack.com/@srperera01/note/p-223011068?r=98s5ql&utm_source=notes-share-action&utm_medium=web 302
 
 # PLAYBOOK was discarded and its page removed (DECISIONS 2026-10-27).
 /r/playbook / 301
