@@ -10,6 +10,7 @@ export interface Lead {
   turnstile: string | null;
   waitlist: boolean; // true = training waitlist sign-up (no guide email; a confirmation instead)
   lang: Lang; // language of the waitlist confirmation; the guide email stays in Spanish
+  silent: boolean; // true = join the waitlist with no email: the prologue's Worker only (PROLOGUE_SECRET, contract sb-04-01)
 }
 
 export const DAILY_CAP = 3; // guide emails per email + keyword per UTC day
@@ -42,6 +43,8 @@ export function parseLead(body: unknown): Lead | 'invalid_email' | 'invalid_body
     !SOURCES.includes(b.source) ||
     b.consent !== true ||
     (b.waitlist !== undefined && typeof b.waitlist !== 'boolean') ||
+    (b.silent !== undefined && typeof b.silent !== 'boolean') ||
+    (b.silent === true && b.waitlist !== true) || // silent only exists to join the list
     (b.lang !== undefined && b.lang !== 'es' && b.lang !== 'en') ||
     (turnstile !== null && (typeof turnstile !== 'string' || turnstile.length > 2048))
   ) {
@@ -56,6 +59,7 @@ export function parseLead(body: unknown): Lead | 'invalid_email' | 'invalid_body
     turnstile,
     waitlist: b.waitlist === true,
     lang: b.lang === 'en' ? 'en' : 'es',
+    silent: b.silent === true,
   };
 }
 
@@ -64,10 +68,11 @@ export function underDailyCap(prior: number): boolean {
   return prior < DAILY_CAP;
 }
 
-export function guideEmail(keyword: string): { subject: string; text: string; html: string } {
+/** `listKeywords` = GUIDE_LIST_KEYWORDS, comma-separated: the keywords whose email carries the founder line. */
+export function guideEmail(keyword: string, listKeywords: string): { subject: string; text: string; html: string } {
   const guide = `https://srperera.com/r/${keyword}`; // keyword is [a-z0-9-] only: safe in URL and HTML
-  // Only gta6 mentions the training: it is revealed in Level 3 (contract sb-03-02).
-  const founder = keyword === 'gta6';
+  // The training is revealed in Level 3 (contract sb-03-02): which keywords do that is configuration, not code.
+  const founder = listKeywords.split(',').map((k) => normalizeKeyword(k)).includes(keyword);
   const founderLine = `Y si quieres plaza de fundador en la formación (${FOUNDER_PRICE}), apúntate a la lista de espera:`;
   const text = [
     'Hola,',
@@ -101,7 +106,7 @@ const WAITLIST_COPY = {
     subject: 'Tienes plaza de fundador',
     hi: 'Hola,',
     place: `Ya estás en la lista de espera de la formación, así que tienes plaza de fundador: ${FOUNDER_PRICE}.`,
-    opens: 'Te voy a escribir a este correo cuando abra.',
+    opens: 'Abrimos el 4 de enero de 2027 y te voy a escribir a este correo para avisarte.',
     page: 'Y aquí tienes la página de la formación:',
     footer: 'Responde a este correo para darte de baja o borrar tus datos.',
   },
@@ -109,7 +114,7 @@ const WAITLIST_COPY = {
     subject: "You have a founder's place",
     hi: 'Hi,',
     place: "You're on the training's waitlist, so you have a founder's place: €97 instead of €197, VAT included.",
-    opens: "I'll write to you at this address when it opens.",
+    opens: "We open on 4 January 2027, and I'll write to you at this address to let you know.",
     page: "And here is the training's page:",
     footer: 'Reply to this email to unsubscribe or delete your data.',
   },

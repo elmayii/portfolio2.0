@@ -2,6 +2,18 @@
 
 > Append decisions as they are made. Format: date — decision — rationale.
 
+- 2026-11-06 — `/lead` for the prologue, details the contract leaves open (agent, reversible; Sprint 02 / Batch 18): each secret opens one door, so
+  `PROLOGUE_SECRET` without `silent` falls to Turnstile like any other caller, and `silent` never falls to Turnstile, so a token is not burnt and the web limit is
+  not touched. `silent` without `waitlist: true` is `400 invalid_body`: it only exists to join the list. Validation stays before auth, so a malformed `silent` is 400 even
+  without a secret. The `requests` row is still written, as on every `/lead`. `PROLOGUE_SECRET` goes in `secrets.required`, so the deploy refuses to run without it: the
+  contract's order puts the secret first anyway. The send has one guard, at the send itself, so no branch above it can make `silent` send. The handler's rules are tested
+  in `api/src/index.test.ts` with a fake env: `index.ts` loads on Node, and the rule cannot be proved from `lead.ts` alone.
+- 2026-11-06 — `GUIDE_LIST_KEYWORDS` (agent, reversible; Batch 18): a parameter of `guideEmail`, so the logic stays pure. Entries go through `normalizeKeyword` (trimmed, lowercased,
+  a malformed one ignored) and match the whole keyword.
+- 2026-11-06 — The confirmation's date (agent's wording, for Mario's review; Batch 18): «Abrimos el 4 de enero de 2027 y te voy a escribir a este correo para avisarte», with the English
+  in the plan's date format. It keeps the promise to write and adds no promise of writing on that very day. It replaces `sb-03-02`'s "without a date", as this batch's plan orders; that
+  contract sentence is for the workspace to update.
+
 - 2026-11-06 — Link to the training, details the plan leaves open (agent, reversible; Sprint 02 / Batch 15): the destination is
   `https://juniorroadmap.com/`, as the report of juniorroadmap S01-B04 writes it, in one value, `site.trainingUrl`, which the Spanish
   copy inherits. The card is Batch 12's `VaultCard`, same layout and same place, as `TrainingCard.astro`; it has no anchor because the

@@ -3,6 +3,42 @@
 > Handoff log. One entry per meaningful step, **newest first** (the ordering is declared in the
 > protocol; never mix orderings). Do not exaggerate progress.
 
+## 2026-11-06 — Sprint 02 / Batch 18 — `/lead` for the prologue, the opening date, guide extras by configuration (SYS-04-B01)
+
+Status: DONE locally (branch `cdev/sprint-02-batch-18`, cut from `cdev/sprint-02-batch-15` @ `3be1f31`). Not live: deploying the Worker and `wrangler secret put PROLOGUE_SECRET` are Mario's.
+Report for `juniorroadmap` S02-B03: `docs/develop/reports/sprint-02-batch-18.md`.
+
+Completed:
+- `silent: true` on `POST /lead`: only with `PROLOGUE_SECRET`; joins the list, sends nothing, answers `{ok:true, sent:false}`. `LEAD_SECRET` and Turnstile get 403 with it. `PROLOGUE_SECRET` opens nothing else.
+- `waitlistEmail`: the date instead of "when it opens", in both languages. For Mario's review, in the report.
+- `GUIDE_LIST_KEYWORDS` in `api/wrangler.jsonc`, today `gta6`. No keyword in the code; `gta6`'s email is byte-identical to before.
+- Without `silent`, nothing else changes for ManyChat or the form.
+
+Files changed:
+- `api/src/lead.ts`, `api/src/index.ts`, `api/src/lead.test.ts`, `api/src/index.test.ts` (new), `api/wrangler.jsonc`, `api/worker-configuration.d.ts` (regenerated, only the Env lines)
+- `docs/develop/reports/sprint-02-batch-18.md` (new), `docs/develop/reports/sprint-02-batch-13.md` (a pointer), `docs/develop/SPRINTS.md`, `docs/develop/DECISIONS.md`, `docs/develop/AGENT_PROGRESS.md`
+
+Verification (evidence in `logs/evidence/02-18/`, git-ignored):
+- `node --test "api/**/*.test.ts" "functions/**/*.test.ts"`: pass, 33/33, 15 new.
+- Each broken rule fails a test: pass, 20 mutations on a temp copy, 0 survived (`mutations.txt`).
+- `npx tsc -p api`: pass. `npm run check`: pass, 0 errors, 0 warnings, 13 hints (legacy); 54 files. `npm run build`: pass, 9 pages, sitemap written.
+- `guideEmail` against the previous code: pass, byte-identical for 6 keywords (`compare.txt`).
+- `wrangler dev --local`, test values: pass. Row with `waitlist_at`, 0 email attempts on every `silent` case, 1 on each control; a keyword added with `--var` carries the line (`local-run1.txt`, `emails-run1.txt`, `emails-run2.txt`).
+- `wrangler deploy --dry-run`: not-run, nothing with `deploy` in this batch; `wrangler dev` printed the same bindings.
+- Live `/lead`, real row, real inbox: not-run, wait for Mario's steps. Playwright: not-run, no route of the site changed. `npm ci`: not-run, no dependency changed.
+
+Blockers (none for this batch; what comes next is Mario's, commands in the report):
+1. Redeploy, once, together with SYS-03-B02: migration `0002`, `wrangler secret put PROLOGUE_SECRET`, `wrangler deploy`, from `cdev/sprint-02-batch-18`.
+2. The same secret value in `juniorroadmap-api`, different from `LEAD_SECRET`.
+3. Review of the two lines of the confirmation.
+
+Noticed, not this batch:
+- The email now promises a date and a message on it, and how that message goes out to the whole list is still undecided: Cloudflare's binding is transactional only.
+- `sb-03-02` still says the confirmation goes "without a date".
+
+Next:
+- Batch 16 waits for the Level 3 guide's link.
+
 ## 2026-11-06 — Planned Batch 18
 
 Status: READY · SYS-04-B01, contract `sb-04-01`. No code yet. **Do not redeploy the Worker before this batch closes.**

@@ -625,7 +625,7 @@ Gates: merging, pushing `main` and `wrangler deploy` are the human's.
 
 ### Batch 18 — `/lead` for the prologue, the opening date, and guide extras by configuration
 
-Status: READY
+Status: DONE (2026-11-06, branch `cdev/sprint-02-batch-18`, report `docs/develop/reports/sprint-02-batch-18.md`; local acceptance on `wrangler dev --local`, not deployed)
 
 System Reference: SYS-04-B01 (workspace `docs/develop/SPRINTS.md`). Contract: workspace `workspace/contracts/sb-04-01.md`.
 

@@ -1,7 +1,8 @@
 // srperera-api — POST https://api.srperera.com/lead for ManyChat (X-Lead-Secret), the TikTok guide page, the
-// site's subscribe form and the training waitlist (`waitlist: true`) (Turnstile + per-IP limit); POST /contact for the «Let's talk» form (Turnstile + per-IP
+// site's subscribe form and the training waitlist (`waitlist: true`) (Turnstile + per-IP limit), and the prologue's Worker (`silent: true`, PROLOGUE_SECRET);
+// POST /contact for the «Let's talk» form (Turnstile + per-IP
 // limit, emailed to hello@); GET /posts for the site's «The latest cut».
-// Contracts: workspace workspace/contracts/sb-01-01.md and sb-03-02.md.
+// Contracts: workspace workspace/contracts/sb-01-01.md, sb-03-02.md and sb-04-01.md.
 // Pure logic lives in lead.ts (tested by lead.test.ts: `node --test "api/**/*.test.ts"`).
 import { contactEmail, guideEmail, parseContact, parseLead, toPosts, underDailyCap, waitlistEmail } from './lead.ts';
 
@@ -129,8 +130,11 @@ async function handle(request: Request, env: Env): Promise<Response> {
   if (typeof lead === 'string') return json(400, { ok: false, error: lead });
 
   const secret = request.headers.get('X-Lead-Secret');
-  const viaSecret = !!secret && !!env.LEAD_SECRET && (await sameSecret(secret, env.LEAD_SECRET));
-  if (!viaSecret) {
+  const secretIs = async (expected: string) => !!secret && !!expected && (await sameSecret(secret, expected));
+  if (lead.silent) {
+    // Each secret opens one door: silent takes PROLOGUE_SECRET only, never LEAD_SECRET or Turnstile; PROLOGUE_SECRET opens nothing else.
+    if (!(await secretIs(env.PROLOGUE_SECRET))) return json(403, { ok: false, error: 'forbidden' });
+  } else if (!(await secretIs(env.LEAD_SECRET))) {
     const denied = await webGate(lead.turnstile, request, env);
     if (denied) return denied;
   }
@@ -168,10 +172,10 @@ async function handle(request: Request, env: Env): Promise<Response> {
       ? waitlistEmail(lead.lang)
       : null
     : lead.keyword !== null && underDailyCap(prior.results[0]?.n ?? 0)
-      ? guideEmail(lead.keyword)
+      ? guideEmail(lead.keyword, env.GUIDE_LIST_KEYWORDS)
       : null;
   let sent = false;
-  if (mail) {
+  if (mail && !lead.silent) {
     try {
       await env.EMAIL.send({ to: lead.email, from: FROM, replyTo: REPLY_TO, ...mail });
       sent = true;

@@ -1,4 +1,4 @@
-// srperera-api — POST https://api.srperera.com/lead (contracts: workspace workspace/contracts/sb-01-01.md and sb-03-02.md).
+// srperera-api — POST https://api.srperera.com/lead (contracts: workspace workspace/contracts/sb-01-01.md, sb-03-02.md and sb-04-01.md).
 // Run from this folder with `npx wrangler@4 ...`; no package.json on purpose (DECISIONS 2026-10-26).
 {
 	"$schema": "https://unpkg.com/wrangler@4.152.0/config-schema.json",
@@ -19,7 +19,8 @@
 	"send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["guides@mail.srperera.com"] }],
 	// Per-IP limit on the web (Turnstile) path. namespace_id must be unique in the account.
 	"ratelimits": [{ "name": "WEB_LIMIT", "namespace_id": "2601", "simple": { "limit": 5, "period": 60 } }],
-	"vars": { "TURNSTILE_HOSTNAMES": "srperera.com,juniorroadmap.com" },
+	// GUIDE_LIST_KEYWORDS, comma-separated: the keywords whose guide email carries the founder line.
+	"vars": { "TURNSTILE_HOSTNAMES": "srperera.com,juniorroadmap.com", "GUIDE_LIST_KEYWORDS": "gta6" },
 	// Values are set by the human with `wrangler secret put`; deploy fails while any is missing.
-	"secrets": { "required": ["LEAD_SECRET", "TURNSTILE_SECRET"] }
+	"secrets": { "required": ["LEAD_SECRET", "PROLOGUE_SECRET", "TURNSTILE_SECRET"] }
 }

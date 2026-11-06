@@ -9,6 +9,8 @@ Contract: workspace `workspace/contracts/sb-03-02.md`, implemented as written. T
 
 Waiting on this report: `juniorroadmap` S01-B04 (the form), `comunity_panel` S01-B10 and S04-B03 (the count).
 
+**Batch 18 changes two things here:** the deploy now also needs `PROLOGUE_SECRET`, from `cdev/sprint-02-batch-18`, and the confirmation now says the date. Its report `sprint-02-batch-18.md` has the steps and the text.
+
 ## Request
 
 ```http
