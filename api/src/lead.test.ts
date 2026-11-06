@@ -149,6 +149,14 @@ test('posts: Substack archive mapped to {title, subtitle, url, date, cover}, max
   for (const bad of [null, {}, 'x', undefined]) assert.deepEqual(toPosts(bad), []);
 });
 
+test('posts: both archive shapes, a bare array and { posts: [...] }; an unknown shape -> []', () => {
+  const raw = { title: 'T', subtitle: 'S', canonical_url: 'https://srperera.substack.com/p/t', post_date: '2026-11-01T10:19:28.351Z', cover_image: null };
+  const mapped = [{ title: 'T', subtitle: 'S', url: raw.canonical_url, date: raw.post_date, cover: null }];
+  assert.deepEqual(toPosts([raw]), mapped);
+  assert.deepEqual(toPosts({ posts: [raw], nextCursor: null }), mapped);
+  for (const unknown of [{ items: [raw] }, { posts: 'x' }, { posts: null }, { posts: { 0: raw } }, 7]) assert.deepEqual(toPosts(unknown), []);
+});
+
 const msg = { name: ' Ana Pérez ', email: ' Ana@Example.com ', topic: 'harness', message: ' Hola \n', turnstile: 'tok' };
 
 test('contact: valid body is trimmed, email keeps its case for reply-to', () => {

@@ -89,6 +89,7 @@ package manager: **npm** (`package-lock.json`).
 ```bash
 npm ci
 npx astro check        # type gate — added by Sprint 01 / Batch 01 (not installed before it)
+node --test "api/**/*.test.ts" "functions/**/*.test.ts"   # pure logic: the Worker and the language middleware
 npm run build          # static output in dist/
 npm run preview        # serves dist/ on http://localhost:4321 (no Pages Function: English at /, Spanish at /es/)
 npx wrangler@4 pages dev dist   # dist/ + functions/_middleware.ts, the language as in production

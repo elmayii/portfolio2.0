@@ -221,12 +221,12 @@ export const ui = {
     text: "I'm a software engineer, and I've been learning with AI since the start of my career. You know your job and your business better than I do; I know how to build with AI. I build in public: CDEV, Compiss and Baskion Innovation with my team.",
     markAlt: "The word SaaS struck through, Mario Perera's mark",
   },
-  // /privacy (2026-11-04). What it says traces to api/ (D1 `people`/`requests`, Cloudflare Email) and functions/ (`lang` cookie).
+  // /privacy (2026-11-04). What it says traces to api/ (D1 `people`/`requests`, Cloudflare Email), functions/ (`lang` cookie) and Layout.astro (Google Fonts).
   privacy: {
     title: 'Privacy · Mario Perera',
     description: 'What srperera.com collects, why, who processes it and how to delete it.',
     h1: 'Privacy policy',
-    updated: 'Last updated: 4 November 2026',
+    updated: 'Last updated: 6 November 2026',
     sections: [
       {
         h: 'Who is responsible',
@@ -243,7 +243,7 @@ export const ui = {
       {
         h: 'Who processes it',
         p: [
-          "Cloudflare hosts the site, stores the data and sends the emails. If you subscribe to the newsletter, Substack handles that subscription under its own privacy policy. Both may process data outside the EU under the European Commission's standard contractual clauses. I never sell your data.",
+          "Cloudflare hosts the site, stores the data and sends the emails. If you subscribe to the newsletter, Substack handles that subscription under its own privacy policy. Both may process data outside the EU under the European Commission's standard contractual clauses. The typefaces load from Google Fonts, so Google receives your IP address when you open a page, under its own privacy policy. I never sell your data.",
         ],
       },
       {

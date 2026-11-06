@@ -182,11 +182,12 @@ export interface Post {
   cover: string | null;
 }
 
-/** Substack's archive JSON (undocumented) → the 3 newest posts; anything malformed is dropped. */
+/** Substack's archive JSON (undocumented; a bare array or `{ posts: [...] }`) → the 3 newest posts; anything malformed is dropped. */
 export function toPosts(raw: unknown): Post[] {
-  if (!Array.isArray(raw)) return [];
+  const list = Array.isArray(raw) ? raw : (raw as { posts?: unknown } | null | undefined)?.posts;
+  if (!Array.isArray(list)) return [];
   const str = (v: unknown) => (typeof v === 'string' ? v : '');
-  return raw
+  return list
     .filter((p) => p && typeof p.title === 'string' && str(p.canonical_url).startsWith('https://'))
     .slice(0, 3)
     .map((p) => ({

@@ -587,7 +587,7 @@ Gates: merging and pushing `main` are the human's.
 
 ### Batch 17 — Production fixes before the next deploy: open redirect, `/posts`, 404 status, privacy
 
-Status: READY
+Status: BLOCKED — all ungated work done (2026-11-06, branch `cdev/sprint-02-batch-17`); waits for the human's push of `main` and Worker deploy, then the live checks
 
 System Reference: SYS-03-B05 (same push of `main`) and SYS-03-B02 (same Worker deploy). Found by juniorroadmap S01-B01 and
 this repo's Batch 13; each checked live by the orchestrator on 2026-11-06.

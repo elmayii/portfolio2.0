@@ -185,7 +185,7 @@ export const ui: typeof en.ui = {
     title: 'Privacidad · Mario Perera',
     description: 'Qué recoge srperera.com, para qué, quién lo trata y cómo borrarlo.',
     h1: 'Política de privacidad',
-    updated: 'Última actualización: 4 de noviembre de 2026',
+    updated: 'Última actualización: 6 de noviembre de 2026',
     sections: [
       {
         h: 'Quién es el responsable',
@@ -202,7 +202,7 @@ export const ui: typeof en.ui = {
       {
         h: 'Quién los trata',
         p: [
-          'Cloudflare aloja la web, guarda los datos y envía los correos. Si te suscribes a la newsletter, Substack gestiona esa suscripción con su propia política de privacidad. Ambos pueden tratar datos fuera de la UE con las cláusulas contractuales tipo de la Comisión Europea. Nunca vendo tus datos.',
+          'Cloudflare aloja la web, guarda los datos y envía los correos. Si te suscribes a la newsletter, Substack gestiona esa suscripción con su propia política de privacidad. Ambos pueden tratar datos fuera de la UE con las cláusulas contractuales tipo de la Comisión Europea. Las tipografías se cargan desde Google Fonts, así que Google recibe tu dirección IP al abrir una página, con su propia política de privacidad. Nunca vendo tus datos.',
         ],
       },
       {

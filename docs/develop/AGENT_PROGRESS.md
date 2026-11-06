@@ -3,6 +3,96 @@
 > Handoff log. One entry per meaningful step, **newest first** (the ordering is declared in the
 > protocol; never mix orderings). Do not exaggerate progress.
 
+## 2026-11-06 — Sprint 02 / Batch 17 — Production fixes before the next deploy (SYS-03-B05, SYS-03-B02)
+
+Status: BLOCKED — human gates: the push of `main` and the Worker deploy (branch `cdev/sprint-02-batch-17`, cut from
+`cdev/sprint-02-batch-14` @ `5678f0f`). Every local acceptance check passes; only the two live checks are left.
+
+Completed:
+- Open redirect, `functions/_middleware.ts`: repeated leading slashes collapse in the one line that builds the `/es/…`
+  `Location`. Same fix as `../juniorroadmap/functions/_middleware.ts` (read only).
+- Spanish 404, same file: `withLang` stops copying `statusText`, so the runtime writes the text of the real status.
+- `functions/_middleware.test.ts` (new): drives the real `onRequest`, nothing extracted, no dependency. Red before the fix:
+  `'//example.com'` instead of `'/example.com'`, and `'OK'` instead of `''`.
+- `GET /posts`, `api/src/lead.ts`: `toPosts` takes `{ posts: [...] }` as well as a bare array; any other shape is `[]`. The
+  answer of `GET /posts` keeps contract `sb-01-01`. `api/src/lead.test.ts`: both shapes and unknown ones.
+- Privacy, `ui.privacy` in `src/data/site.ts` and `site.es.ts`: juniorroadmap's sentence on Google Fonts, date 6 November 2026.
+- `docs/develop/reports/sprint-02-batch-13.md`: deploy from the tip of the chain, live check of `/posts`, its note closed.
+- The test command grows (DECISIONS): `AGENTS.md` and the protocol.
+
+Files changed:
+- `functions/_middleware.ts`, `functions/_middleware.test.ts` (new), `api/src/lead.ts`, `api/src/lead.test.ts`,
+  `src/data/site.ts`, `src/data/site.es.ts`
+- `docs/develop/reports/sprint-02-batch-13.md`, `docs/develop/SPRINTS.md`, `docs/develop/DECISIONS.md`,
+  `docs/develop/AGENT_EXECUTION_PROTOCOL.md`, `docs/develop/AGENT_PROGRESS.md`, `AGENTS.md`
+
+Verification (evidence in `logs/evidence/02-17/`, git-ignored):
+- `node --test "api/**/*.test.ts"`: pass, 15/15. `node --test "functions/**/*.test.ts"`: pass, 3/3 (`node-test-red.txt` is
+  the same run before the fixes: 3 failures, each for the reason above).
+- `npx tsc -p api`: pass.
+- `npm run check`: pass, 0 errors, 0 warnings, 13 hints (legacy); 52 files, the new test among them (51 in Batch 14).
+- `npm run build`: pass, 9 pages, sitemap written.
+- `npx wrangler@4 deploy --dry-run --config api/wrangler.jsonc`: pass.
+- `npx wrangler@4 pages dev dist --port 8802`, 30 paths with and without `lang=es`, the raw request of each hop, every
+  `Location` resolved as a browser does (`walk-before.txt`, `walk-after.txt`): before the fix 12 of the 30 left the site,
+  after it none: pass.
+
+  | Path | Before | After |
+  |---|---|---|
+  | `/es//example.com` | 301 `//example.com`, **off the site** | 301 `/example.com`, then 404 |
+  | `/es///example.com/x?y=1` | 301 `///example.com/x?y=1`, **off the site** | 301 `/example.com/x?y=1`, then 404 |
+  | `/es/\example.com` | 301 `//example.com`, **off the site** | 301 `/example.com`, then 404 |
+  | `/es/%2F%2Fexample.com` | 301 `/%2F%2Fexample.com`, then 404 | the same: encoded, it stays a path of this site |
+
+  Also off before and on the site now: `/es//\example.com`, `/es/\/example.com`, `/es/\\example.com`, `/es/.//example.com`,
+  `/es/%2e//example.com`, `/es/x/..//example.com`, `/es//example.com/`, `/es////example.com/?next=https://example.org`,
+  `/es//@example.com`. `/es//` and `/es///` were an unusable `//`; now `/`. Never off: `/es/%5Cexample.com`, `/es/%09/example.com`,
+  `/es/https://example.com`, `/es/..//example.com`, `//example.com`, `//privacy` (the asset server's own 308 to `/privacy/`).
+- The same in a real browser (Playwright, final URL): `/es//example.com`, `/es///example.com/x?y=1`, `/es/\example.com`,
+  `/es/%2F%2Fexample.com`, `/es//\example.com`, `/es/.//example.com` all end on `127.0.0.1:8802`: pass.
+- Unchanged, with `curl`: `/es/privacy/` → `/privacy/`, `/es` → `/`, `/es?x=1` → `/?x=1`, `/es/welcome/?source=web` keeps its
+  query, `lang=es` still set: pass.
+- Spanish 404, with `curl` and in the browser: `HTTP/1.1 404 OK` before, `404 Not Found` now, Spanish page,
+  `Content-Language: es`; the English 404 and `/r/nope` as before: pass.
+- Local Worker (`npx wrangler@4 dev --local --port 8803`, temporary `--persist-to`): `GET /posts` → 200 with Substack's 2 real
+  posts and only the contract's fields; log `raw: 'object', mapped: 2`; both contract origins get the header,
+  `https://evil.example` none; `POST` 405: pass. `api/src/index.ts` is untouched, so `/lead` and `/contact` stay as Batch 13
+  checked them.
+- Playwright at 1280×800 and 375×812, `api.srperera.com/posts` routed to the local Worker, in both languages: «The latest cut» /
+  «Lo último» visible, both posts, the real cover, links to Substack (`latest-*.png`, `home-en-*.png`,
+  `snapshot-latest-*.yml`): pass.
+- Privacy in both languages at both widths: the sentence and the date on the page and in `dist/` (`privacy-*.png`,
+  `privacy-dist.txt`): pass.
+- Console: `/privacy/` clean. The home shows only Turnstile's `110200`, its 400s from `challenges.cloudflare.com` and one
+  `postMessage` warning to that origin, because the production site key does not allow `127.0.0.1` (`console-home.txt`), not
+  this batch. The 404s logged are the ones asked for.
+- The compiled Function holds the fix and neither the test nor `node:test`; `/_middleware.test` is a 404: pass.
+- Live `https://srperera.com/es//example.com` stays on the site, live `https://api.srperera.com/posts` not empty: not-run,
+  human gates.
+- `npm ci`: not-run (no dependency changed).
+
+Blockers (the commands are ready; each one is the human's):
+1. Worker, from `api/` on this branch or a later one on top of it: steps 1–4 of `docs/develop/reports/sprint-02-batch-13.md`, which
+   end in `npx wrangler@4 deploy` and now carry the `/posts` fix. Minimum decision: the OK for that deploy.
+2. Site: minimum decision, the OK for the push; `main` and the line fast-forward to this branch (Batch 15 can go in the same push):
+   `git checkout feat/saas-killing-world-alt2 && git merge --ff-only cdev/sprint-02-batch-17 && git push origin feat/saas-killing-world-alt2`
+   `git checkout main && git merge --ff-only cdev/sprint-02-batch-17 && git push origin main`
+3. Then the live checks, no secrets, an agent can run them:
+   ```bash
+   curl -si 'https://srperera.com/es//example.com' | grep -iE '^(HTTP|location)'         # 301, Location: /example.com
+   curl -si 'https://srperera.com/es///example.com/x?y=1' | grep -iE '^(HTTP|location)'  # 301, Location: /example.com/x?y=1
+   curl -si --http1.1 -H 'Accept-Language: es' https://srperera.com/nope-xyz | head -1   # HTTP/1.1 404 Not Found (HTTP/2 has no such text)
+   curl -s https://api.srperera.com/posts                                                # Substack's posts, not []
+   ```
+
+Noticed, not this batch:
+- With `/posts` back, the English home lists the Spanish titles, because the newsletter's posts are in Spanish. Only the
+  labels around them change with the language.
+- The shared Playwright browser asks for Spanish by default: an English check needs the `lang=en` cookie.
+
+Next:
+- Batch 15 in the order of the workspace's waves; Batch 16 waits for the Level 3 guide's link.
+
 ## 2026-11-06 — Sprint 02 / Batch 14 — `/r/rol` on the site (SYS-03-B03)
 
 Status: BLOCKED — human gate: the push of `main` (branch `cdev/sprint-02-batch-14`, on top of Batch 13's). Every local

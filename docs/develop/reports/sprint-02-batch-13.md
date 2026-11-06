@@ -4,6 +4,9 @@ Status: **BLOCKED on the human's deploy; code and local evidence done.** Branch 
 Worker in production is still the old one, and the live column is still `vault_waitlist_at` until step 2 below.
 Contract: workspace `workspace/contracts/sb-03-02.md`, implemented as written. This report holds **no secret values**.
 
+**Deploy from the tip of the chain:** `cdev/sprint-02-batch-17` or a later batch's branch on top of it. Batch 17 puts the fix of
+`GET /posts` (last section) in this same Worker deploy, and `cdev/sprint-02-batch-13` does not have it.
+
 Waiting on this report: `juniorroadmap` S01-B04 (the form), `comunity_panel` S01-B10 and S04-B03 (the count).
 
 ## Request
@@ -191,8 +194,7 @@ srperera origin → 204 with it. So the live check below will show a real change
 
 ## Human steps, in order
 
-The Worker deploys from the working tree: check out `cdev/sprint-02-batch-13` (or the branch that carries it), then from
-`api/`:
+The Worker deploys from the working tree: check out the tip of the chain (top of this report), then from `api/`:
 
 ```bash
 # 1. Read only: the column still has its old name (it did on 2026-10-31)
@@ -223,6 +225,8 @@ hostname not allowed).
    curl -si -X POST $U/lead -H 'Content-Type: application/json' -H 'Origin: https://juniorroadmap.com' \
      -d '{"email":"nobody@example.com","source":"web","consent":true,"waitlist":true}' \
      | grep -iE '^HTTP|forbidden'                              # 403 forbidden, no row
+   curl -si $U/posts -H 'Origin: https://srperera.com' \
+     | grep -iE '^HTTP|^access-control-allow-origin|^\[\{'      # 200, that origin, and a line with Substack's posts (no such line = still [])
    ```
 
 8. After juniorroadmap.com is published (its S01-B03/B04): one real sign-up from the form → row with `waitlist_at`, the
@@ -244,9 +248,12 @@ Going back: `npx wrangler@4 rollback` for the Worker. The old Worker works with 
 | Local Worker (table above) | pass |
 | Live `OPTIONS` with the juniorroadmap origin → 204 with the header; `/lead` without Turnstile → 403 | **not-run** — waits for steps 2–4 |
 | Real sign-up from juniorroadmap.com | **not-run** — waits for step 8 |
+| Batch 17, local Worker at the tip of the chain: `GET /posts` | pass — Substack's 2 real posts with the contract's fields; log `raw: 'object', mapped: 2` |
+| Batch 17, live `GET /posts` not empty | **not-run** — waits for step 4 |
 
-## Noticed, not this batch
+## Noticed here, fixed in Batch 17
 
-`GET /posts` answers `200 []`, live and locally, so «The latest cut» is hidden on the site. Substack's archive JSON now
-answers `{"posts":[…],"nextCursor":…}` and `toPosts` only accepts an array (local Worker log:
-`raw: 'object', mapped: 0`). See the handoff; it does not affect the waitlist.
+`GET /posts` answered `200 []`, live and locally, so «The latest cut» is hidden on the site. Substack's archive JSON now
+answers `{"posts":[…],"nextCursor":…}` and `toPosts` only accepted an array (local Worker log:
+`raw: 'object', mapped: 0`). It does not affect the waitlist. Batch 17 makes `toPosts` take both shapes; the answer of `GET /posts`
+keeps contract `sb-01-01`, and the live Worker answers `[]` until step 4.

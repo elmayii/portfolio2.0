@@ -2,6 +2,14 @@
 
 > Append decisions as they are made. Format: date — decision — rationale.
 
+- 2026-11-06 — Production fixes, details the plan leaves open (agent, reversible; Sprint 02 / Batch 17): the middleware's check
+  is `functions/_middleware.test.ts`, which runs the real `onRequest` on Node's own `Request` and `Response`, so nothing is
+  extracted and nothing is installed. It sits next to the code, not in `api/` (its own TypeScript project), so the test command
+  grows to `node --test "api/**/*.test.ts" "functions/**/*.test.ts"` (`AGENTS.md`, protocol); the old glob still works for a
+  batch that only touches the Worker. A test file in `functions/` is not a route: Pages only routes files exporting
+  `onRequest*`; the compiled Function holds neither the test nor `node:test`. Encoded slashes are left alone:
+  `/es/%2F%2Fexample.com` → `/%2F%2Fexample.com` is a path of this site for a browser, which does not decode it, and it answers
+  404. The Google Fonts sentence is juniorroadmap's, word for word, and the privacy date moves to the day of the change.
 - 2026-11-06 — `POST /lead` waitlist, details the contract leaves open (agent, reversible; Sprint 02 / Batch 13): `waitlist`
   must be a boolean when present (else `invalid_body`, as `vault` was). `lang: null` is `invalid_body` too, and `lang` is
   validated on every `/lead` although only the confirmation uses it (the guide email stays Spanish). `lang` is not stored:

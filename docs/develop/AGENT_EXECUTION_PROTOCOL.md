@@ -16,6 +16,7 @@ driven in a real browser.
 ```bash
 npm ci
 npx astro check        # 0 errors required; exists only after Sprint 01 / Batch 01
+node --test "api/**/*.test.ts" "functions/**/*.test.ts"   # pure logic: the Worker and the language middleware
 npm run build          # must finish without integration errors (sitemap runs in astro:build:done)
 npm run preview        # http://localhost:4321 — runtime evidence runs against this (or npm run dev)
 ```

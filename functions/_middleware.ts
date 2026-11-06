@@ -14,7 +14,7 @@ interface Context {
 const YEAR = 60 * 60 * 24 * 365;
 
 const withLang = (res: Response, lang: 'en' | 'es', status = res.status) => {
-  const out = new Response(res.body, { status, statusText: res.statusText, headers: res.headers });
+  const out = new Response(res.body, { status, headers: res.headers });
   out.headers.append('Vary', 'Accept-Language, Cookie');
   out.headers.set('Content-Language', lang);
   return out;
@@ -24,12 +24,13 @@ export const onRequest = async ({ request, env, next }: Context) => {
   const url = new URL(request.url);
   const path = url.pathname;
 
-  // Old /es/… addresses (links shared before Batch 11): same page without the prefix, remembering Spanish.
+  // Old /es/… addresses (links shared before Batch 11): same page without the prefix, remembering Spanish. Repeated
+  // slashes collapse: /es//example.com would otherwise redirect to the protocol-relative //example.com, off this site.
   if (path === '/es' || path.startsWith('/es/')) {
     return new Response(null, {
       status: 301,
       headers: {
-        Location: (path.slice(3) || '/') + url.search,
+        Location: (path.slice(3).replace(/^\/+/, '/') || '/') + url.search,
         'Set-Cookie': `lang=es; Path=/; Max-Age=${YEAR}; SameSite=Lax`,
       },
     });
