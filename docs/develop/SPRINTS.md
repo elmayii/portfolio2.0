@@ -625,6 +625,7 @@ Gates: merging, pushing `main` and `wrangler deploy` are the human's.
 
 ## PROPOSAL — Next phase drafts (not active)
 
+- Subscribe form hardening (found by juniorroadmap S01-B04, fixed there, not here): `SubscribeForm.astro` treats any 200 as success, even a non-JSON one, and without JavaScript it submits the email by `GET`, in the URL. Small; needs the human's go-ahead.
 - Hero photo weight: `HeroImage.jpg` is 1706×2560 / 390KB, shown at ≤420×525 CSS px; a ~840px
   wide derivative (or `astro:assets` `<Picture>`) would cut most of the desktop LCP bytes.
 - Phone navigation: at phone widths the header shows only the brand and Subscribe; Read /
