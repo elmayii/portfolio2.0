@@ -3,6 +3,10 @@
 > Handoff log. One entry per meaningful step, **newest first** (the ordering is declared in the
 > protocol; never mix orderings). Do not exaggerate progress.
 
+## 2026-11-06 — Planned Batch 18
+
+Status: READY · SYS-04-B01, contract `sb-04-01`. No code yet. **Do not redeploy the Worker before this batch closes.**
+
 ## 2026-11-06 — Sprint 02 / Batch 15 — Direct link from srperera.com to juniorroadmap.com (SYS-03-B05)
 
 Status: BLOCKED — human gate: the push of `main`, not before `https://juniorroadmap.com/` answers 200 (branch

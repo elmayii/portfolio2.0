@@ -623,6 +623,29 @@ Acceptance:
 
 Gates: merging, pushing `main` and `wrangler deploy` are the human's.
 
+### Batch 18 — `/lead` for the prologue, the opening date, and guide extras by configuration
+
+Status: READY
+
+System Reference: SYS-04-B01 (workspace `docs/develop/SPRINTS.md`). Contract: workspace `workspace/contracts/sb-04-01.md`.
+
+depends_on: Batch 15
+
+Why: the prologue of `juniorroadmap` sends its own email and must add people to the same list without a second one. Notion fixes the opening: 4 January 2027. And Mario, 2026-11-06: nothing is built for one keyword; today `lead.ts:70` has `keyword === 'gta6'` in code.
+
+Tasks:
+- `silent: true` on `POST /lead`: accepted only with a valid `X-Lead-Secret` equal to the new secret `PROLOGUE_SECRET`. It upserts the person and sets `waitlist_at` as usual, sends nothing and answers `{ok:true, sent:false}`. Any other caller with `silent` gets `403`. `LEAD_SECRET` keeps working for ManyChat and cannot use `silent`.
+- `waitlistEmail(lang)`: "Abrimos el 4 de enero de 2027" and its English version, instead of "when it opens". Text for the human's review in the report.
+- `GUIDE_LIST_KEYWORDS` var in `api/wrangler.jsonc`, comma-separated, today `gta6`: which keywords carry the founder line in `guideEmail`. No code per keyword.
+- Report `docs/develop/reports/sprint-02-batch-18.md`: the fields, responses and the two secrets. Sync point for `juniorroadmap` Sprint 02.
+
+Acceptance:
+- `node --test "api/**/*.test.ts" "functions/**/*.test.ts"` and `npx tsc -p api` pass, with new tests: `silent` with the right secret, with `LEAD_SECRET`, without a secret and with Turnstile; a keyword added by configuration carries the line and `rol` does not. Each broken rule fails a test.
+- Against `wrangler dev --local`: the row is there and no email was attempted.
+- `npm run check` and `npm run build` pass.
+
+Gates: deploying the Worker and `wrangler secret put PROLOGUE_SECRET` are the human's. They go in the same redeploy as Batch 13, so **the human should not redeploy before this batch closes.**
+
 ## PROPOSAL — Next phase drafts (not active)
 
 - Vault leftovers, none in what is published (global verification, 2026-11-06): the sitemap filter in `astro.config.mjs` (lines 25 and 32), the `#vault`
